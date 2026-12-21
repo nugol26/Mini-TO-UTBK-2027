@@ -1,10 +1,16 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#1F3D2B">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Mini TO UTBK 2027">
     <meta name="format-detection" content="telephone=no">
+    <!-- Favicon SVG Nugol -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='4' y='4' width='92' height='92' rx='24' fill='%23FAF6F0' stroke='%231F3D2B' stroke-width='5'/%3E%3Crect x='13' y='13' width='74' height='74' rx='18' fill='%231F3D2B'/%3E%3Cpath d='M35 70V30H43.5L60.5 55.5V30H68V70H59.8L42.5 44V70H35Z' fill='%23FAF6F0'/%3E%3C/svg%3E">
     <title>Simulasi Mini TO UTBK 2027 — Analisis Weakness &amp; Strongest | Nugol</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -35,7 +41,7 @@
             }
         };
 
-        // Definisikan fungsi tema di <head> agar langsung tersedia saat tombol diklik
+        // Definisikan fungsi tema di <head> agar langsung tersedia tanpa error
         (function () {
             var THEME_STORAGE = 'nugol_mini_to_theme';
             window.applyTheme = function (theme) {
@@ -68,6 +74,7 @@
             -webkit-text-size-adjust: 100%;
             -webkit-tap-highlight-color: transparent;
             overflow-x: hidden;
+            min-height: 100dvh;
             transition: background-color 0.25s ease, color 0.25s ease;
         }
         body {
@@ -92,6 +99,11 @@
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
         }
+        /* Tipografi responsif dengan clamp() */
+        .hero-title {
+            font-size: clamp(1.55rem, 4.2vw, 2.5rem);
+            line-height: 1.15;
+        }
         @media print {
             body { background: #fff !important; color: #000 !important; }
             #theme-toggle-bar, #start-screen, #quiz-screen, #loading-screen, #res-review-section, #res-result-actions, #toast { display: none !important; }
@@ -101,9 +113,9 @@
         }
     </style>
 </head>
-<body class="bg-[#F4ECE1] text-[#1F3D2B] dark:bg-[#16291E] dark:text-[#F4ECE1] antialiased min-h-screen flex flex-col">
+<body class="bg-[#F4ECE1] text-[#1F3D2B] dark:bg-[#16291E] dark:text-[#F4ECE1] antialiased min-h-[100dvh] flex flex-col">
 
-    <!-- Toggle Tema Mode Terang (Warna 1) / Mode Gelap (Warna 2) -->
+    <!-- Slide Icon Toggle Tema (Matahari / Bulan tanpa teks) -->
     <div id="theme-toggle-bar" class="fixed top-3 right-3 sm:top-4 sm:right-4 z-40">
         <button
             id="btn-theme-toggle"
@@ -114,20 +126,17 @@
             onclick="window.toggleTheme()"
             class="relative inline-flex items-center h-9 w-[68px] p-1 rounded-full bg-[#E2D5C3] dark:bg-[#2F523C] border border-[#C8A27A]/60 shadow-sm transition-colors duration-300 ease-in-out cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#C8A27A]"
         >
-            <!-- Ikon Matahari (Kiri - Warna 1) -->
             <span class="relative z-10 w-7 h-7 flex items-center justify-center text-[#1F3D2B] dark:text-[#F4ECE1]/45 transition-colors duration-300" aria-hidden="true">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="4"></circle>
                     <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
                 </svg>
             </span>
-            <!-- Ikon Bulan (Kanan - Warna 2) -->
             <span class="relative z-10 w-7 h-7 flex items-center justify-center text-[#1F3D2B]/45 dark:text-[#16291E] transition-colors duration-300" aria-hidden="true">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
                 </svg>
             </span>
-            <!-- Thumb Lingkaran yang Bergeser -->
             <span
                 id="theme-slide-thumb"
                 class="pointer-events-none absolute top-1 left-1 w-7 h-7 rounded-full bg-[#FAF6F0] dark:bg-[#C8A27A] shadow-md transform transition-transform duration-300 ease-out translate-x-0 dark:translate-x-[30px]"
@@ -136,143 +145,198 @@
     </div>
 
     <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] border border-[#C8A27A]/40 dark:border-[#1F3D2B]/20 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg">
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] border border-[#C8A27A]/40 dark:border-[#1F3D2B]/20 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg whitespace-nowrap">
         Ringkasan berhasil disalin!
     </div>
 
-    <main class="max-w-4xl w-full mx-auto px-4 pt-16 pb-8 sm:py-12 flex-1 flex flex-col">
+    <main class="max-w-5xl w-full mx-auto px-3 sm:px-5 pt-14 pb-8 sm:py-10 flex-1 flex flex-col">
 
-        <!-- ==================== 1. BERANDA (RINGKAS & LANGSUNG) ==================== -->
+        <!-- ==================== 1. BERANDA (ADAPTIF 1 KOLOM MOBILE / 2 KOLOM PC) ==================== -->
         <section id="start-screen" class="fade-in my-auto">
-            <div class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-3xl p-7 sm:p-12 shadow-sm text-center space-y-7 max-w-2xl mx-auto transition-colors">
-                <!-- Badge Logo Nugol (Inline SVG #1F3D2B + border Sand Tan #C8A27A) -->
-                <div class="inline-flex items-center gap-3 px-4 py-2 rounded-2xl bg-[#F4ECE1] dark:bg-[#16291E] border border-[#C8A27A]/70 mx-auto shadow-xs">
-                    <svg class="w-9 h-9 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Nugol - Nugas Online">
-                        <rect x="4" y="4" width="92" height="92" rx="24" fill="#FAF6F0" stroke="#1F3D2B" stroke-width="5"/>
-                        <rect x="13" y="13" width="74" height="74" rx="18" fill="#1F3D2B"/>
-                        <path d="M35 70V30H43.5L60.5 55.5V30H68V70H59.8L42.5 44V70H35Z" fill="#FAF6F0"/>
-                    </svg>
-                    <div class="text-left leading-tight">
-                        <span class="block text-sm sm:text-base font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1] tracking-tight">Nugol - Nugas Online</span>
-                        <span class="block text-[11px] font-semibold text-[#B88F63] dark:text-[#C8A27A]">Platform Latihan UTBK</span>
+            <div class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-3xl p-6 sm:p-10 shadow-sm max-w-4xl mx-auto transition-colors">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center">
+                    <!-- Kolom Kiri: Identitas Nugol & Judul -->
+                    <div class="md:col-span-7 text-center md:text-left space-y-4">
+                        <div class="inline-flex items-center gap-3 px-4 py-2 rounded-2xl bg-[#F4ECE1] dark:bg-[#16291E] border border-[#C8A27A]/70 shadow-xs">
+                            <svg class="w-9 h-9 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Nugol - Nugas Online">
+                                <rect x="4" y="4" width="92" height="92" rx="24" fill="#FAF6F0" stroke="#1F3D2B" stroke-width="5"/>
+                                <rect x="13" y="13" width="74" height="74" rx="18" fill="#1F3D2B"/>
+                                <path d="M35 70V30H43.5L60.5 55.5V30H68V70H59.8L42.5 44V70H35Z" fill="#FAF6F0"/>
+                            </svg>
+                            <div class="text-left leading-tight">
+                                <span class="block text-sm sm:text-base font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1] tracking-tight">Nugol - Nugas Online</span>
+                                <span class="block text-[11px] font-semibold text-[#B88F63] dark:text-[#C8A27A]">Platform Latihan UTBK</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            <h1 class="hero-title font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1] tracking-tight">
+                                Simulasi Mini TO UTBK 2027
+                            </h1>
+                            <p class="text-sm sm:text-base font-medium text-[#1F3D2B]/75 dark:text-[#F4ECE1]/75 max-w-xl mx-auto md:mx-0">
+                                Analisis Weakness &amp; Strongest &bull; 5 subtes (PK, PM, PU, PPU, PBM) dengan pemetaan penyebab kesalahan dan rekomendasi belajar adaptif.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-1">
+                            <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#F4ECE1] dark:bg-[#16291E] text-[#1F3D2B] dark:text-[#F4ECE1] border border-[#E2D5C3] dark:border-[#2F523C]">
+                                10 Soal Campuran
+                            </span>
+                            <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#C8A27A]/20 text-[#1F3D2B] dark:text-[#C8A27A] border border-[#C8A27A]/60">
+                                12 Menit (12:00)
+                            </span>
+                            <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#F4ECE1] dark:bg-[#16291E] text-[#1F3D2B] dark:text-[#F4ECE1] border border-[#E2D5C3] dark:border-[#2F523C]">
+                                Mikrocek + Saran AI
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Kolom Kanan: Ringkasan Format & Tombol Mulai -->
+                    <div class="md:col-span-5 bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-5 sm:p-6 space-y-4">
+                        <div class="space-y-2.5 text-xs sm:text-sm">
+                            <div class="flex items-center justify-between border-b border-[#E2D5C3] dark:border-[#2F523C] pb-2">
+                                <span class="font-semibold opacity-75">Total Soal</span>
+                                <span class="font-extrabold">10 Soal (5 Subtes)</span>
+                            </div>
+                            <div class="flex items-center justify-between border-b border-[#E2D5C3] dark:border-[#2F523C] pb-2">
+                                <span class="font-semibold opacity-75">Waktu Ideal</span>
+                                <span class="font-extrabold">72 dtk / soal</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="font-semibold opacity-75">Evaluasi</span>
+                                <span class="font-extrabold text-[#B88F63] dark:text-[#C8A27A]">Sistem &amp; AI</span>
+                            </div>
+                        </div>
+
+                        <button
+                            id="btn-start"
+                            type="button"
+                            onclick="window.startSimulation()"
+                            class="w-full min-h-[48px] py-3.5 px-6 rounded-2xl text-base font-extrabold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-[#C8A27A] dark:hover:bg-[#B88F63] text-[#F4ECE1] dark:text-[#16291E] active:scale-[0.99] shadow-lg transition-all cursor-pointer inline-flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-[#C8A27A]"
+                        >
+                            Mulai Mini TO
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                            </svg>
+                        </button>
                     </div>
                 </div>
-
-                <div class="space-y-2.5">
-                    <h1 class="text-3xl sm:text-4xl font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1] tracking-tight">
-                        Simulasi Mini TO UTBK 2027
-                    </h1>
-                    <p class="text-sm sm:text-base font-medium text-[#1F3D2B]/75 dark:text-[#F4ECE1]/75">
-                        Analisis Weakness &amp; Strongest &bull; 5 subtes (PK, PM, PU, PPU, PBM)
-                    </p>
-                </div>
-
-                <!-- Pill Strip -->
-                <div class="flex flex-wrap items-center justify-center gap-2.5">
-                    <span class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#F4ECE1] dark:bg-[#16291E] text-[#1F3D2B] dark:text-[#F4ECE1] border border-[#E2D5C3] dark:border-[#2F523C]">
-                        10 Soal Campuran
-                    </span>
-                    <span class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#C8A27A]/20 text-[#1F3D2B] dark:text-[#C8A27A] border border-[#C8A27A]/60">
-                        12 Menit (12:00)
-                    </span>
-                    <span class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#F4ECE1] dark:bg-[#16291E] text-[#1F3D2B] dark:text-[#F4ECE1] border border-[#E2D5C3] dark:border-[#2F523C]">
-                        Mikrocek + Saran AI
-                    </span>
-                </div>
-
-                <!-- Primary CTA -->
-                <button
-                    id="btn-start"
-                    type="button"
-                    onclick="window.startSimulation()"
-                    class="w-full sm:w-auto sm:min-w-[260px] mx-auto py-4 px-8 rounded-2xl text-base font-extrabold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-[#C8A27A] dark:hover:bg-[#B88F63] text-[#F4ECE1] dark:text-[#16291E] active:scale-[0.99] shadow-lg transition-all cursor-pointer inline-flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-[#C8A27A]"
-                >
-                    Mulai Mini TO
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                    </svg>
-                </button>
             </div>
         </section>
 
-        <!-- ==================== 2. LAYAR SIMULASI (10 SOAL) ==================== -->
-        <section id="quiz-screen" class="hidden fade-in space-y-5">
-            <!-- Header Sticky -->
-            <header class="sticky top-3 z-20 bg-[#FAF6F0]/95 dark:bg-[#1F3D2B]/95 backdrop-blur border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3 transition-colors">
-                <div class="flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <svg class="w-9 h-9 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Nugol">
+        <!-- ==================== 2. LAYAR SIMULASI (MOBILE 1 KOLOM / PC 2 KOLOM SIDEBAR) ==================== -->
+        <section id="quiz-screen" class="hidden fade-in space-y-4 lg:space-y-0">
+            <!-- Header Sticky Mobile-Only (< 1024px) -->
+            <header class="lg:hidden sticky top-2 z-20 bg-[#FAF6F0]/95 dark:bg-[#1F3D2B]/95 backdrop-blur border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-3 shadow-sm space-y-2.5 transition-colors">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <svg class="w-8 h-8 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Nugol">
                             <rect x="4" y="4" width="92" height="92" rx="24" fill="#FAF6F0" stroke="#1F3D2B" stroke-width="5"/>
                             <rect x="13" y="13" width="74" height="74" rx="18" fill="#1F3D2B"/>
                             <path d="M35 70V30H43.5L60.5 55.5V30H68V70H59.8L42.5 44V70H35Z" fill="#FAF6F0"/>
                         </svg>
                         <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <span id="quiz-subtes-badge" class="text-[11px] font-bold bg-[#C8A27A]/25 text-[#1F3D2B] dark:text-[#C8A27A] border border-[#C8A27A]/40 px-2 py-0.5 rounded-md">PK</span>
+                            <div class="flex items-center gap-1.5">
+                                <span id="quiz-subtes-badge" class="text-[10px] font-bold bg-[#C8A27A]/25 text-[#1F3D2B] dark:text-[#C8A27A] border border-[#C8A27A]/40 px-1.5 py-0.5 rounded-md">PK</span>
                                 <span id="quiz-topic-label" class="text-xs font-semibold text-[#1F3D2B]/70 dark:text-[#F4ECE1]/70 truncate">Topik</span>
                             </div>
-                            <div id="quiz-progress-text" class="text-xs sm:text-sm font-bold text-[#1F3D2B] dark:text-[#F4ECE1] mt-0.5">0/10 Terjawab</div>
+                            <div id="quiz-progress-text" class="text-[11px] font-bold text-[#1F3D2B] dark:text-[#F4ECE1] mt-0.5">0/10 Terjawab</div>
                         </div>
                     </div>
 
-                    <!-- Countdown Timer Gabungan -->
-                    <div id="quiz-timer-box" class="shrink-0 flex items-center gap-2 bg-[#1F3D2B] dark:bg-[#16291E] text-[#F4ECE1] border border-[#2F523C] px-3.5 py-2 rounded-xl transition-colors">
+                    <div id="quiz-timer-box" class="shrink-0 flex items-center gap-1.5 bg-[#1F3D2B] dark:bg-[#16291E] text-[#F4ECE1] border border-[#2F523C] px-3 py-1.5 rounded-xl transition-colors">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        <span id="quiz-timer-text" class="font-mono text-sm sm:text-base font-extrabold tracking-wide">12:00</span>
+                        <span id="quiz-timer-text" class="font-mono text-sm font-extrabold tracking-wide">12:00</span>
                     </div>
                 </div>
-
-                <!-- Progress Bar -->
-                <div class="w-full h-2 bg-[#E2D5C3]/70 dark:bg-[#16291E] rounded-full overflow-hidden">
+                <div class="w-full h-1.5 bg-[#E2D5C3]/70 dark:bg-[#16291E] rounded-full overflow-hidden">
                     <div id="quiz-progress-bar" class="h-full bg-[#C8A27A] rounded-full transition-all duration-300" style="width: 0%;"></div>
                 </div>
             </header>
 
-            <!-- Navigasi Nomor 1-10 -->
-            <div class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-3 sm:p-4 shadow-sm transition-colors">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#1F3D2B]/60 dark:text-[#F4ECE1]/60">Navigasi Nomor</span>
-                    <div class="flex items-center gap-3 text-[11px] text-[#1F3D2B]/70 dark:text-[#F4ECE1]/70">
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#1F3D2B] dark:bg-emerald-500"></span>Terjawab</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#E2D5C3] dark:bg-[#2F523C]"></span>Belum</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#C8A27A]"></span>Aktif</span>
+            <!-- Grid Utama Adaptif: 1 Kolom Mobile, 2 Kolom Desktop (lg+) -->
+            <div class="lg:grid lg:grid-cols-12 lg:gap-6 items-start space-y-4 lg:space-y-0">
+                <!-- Area Utama Soal & Opsi (8 kolom di PC) -->
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-4 sm:p-7 shadow-sm space-y-4 sm:space-y-5 transition-colors">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="quiz-q-number" class="text-xs font-extrabold text-[#F4ECE1] dark:text-[#16291E] bg-[#1F3D2B] dark:bg-[#C8A27A] px-2.5 py-1 rounded-lg">No. 1</span>
+                                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#F4ECE1] dark:bg-[#16291E] text-[#1F3D2B]/80 dark:text-[#F4ECE1]/80 border border-[#E2D5C3] dark:border-[#2F523C]">Ideal: 72 dtk</span>
+                                <span id="quiz-subtes-badge-desk" class="hidden lg:inline-flex text-[11px] font-bold bg-[#C8A27A]/25 text-[#1F3D2B] dark:text-[#C8A27A] border border-[#C8A27A]/40 px-2 py-0.5 rounded-md">PK</span>
+                                <span id="quiz-topic-label-desk" class="hidden lg:inline text-xs font-semibold text-[#1F3D2B]/70 dark:text-[#F4ECE1]/70">Topik</span>
+                            </div>
+                            <span id="quiz-q-elapsed" class="text-[11px] font-mono font-bold text-[#1F3D2B]/80 dark:text-[#C8A27A] bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] px-2.5 py-1 rounded-lg">0 dtk</span>
+                        </div>
+
+                        <p id="quiz-q-text" class="text-sm sm:text-base font-medium text-[#1F3D2B] dark:text-[#F4ECE1] leading-relaxed whitespace-pre-line"></p>
+
+                        <!-- Pilihan A-E -->
+                        <div id="quiz-options" class="space-y-2.5"></div>
+                    </div>
+
+                    <!-- Footer Navigasi Soal -->
+                    <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pt-1">
+                        <button id="btn-prev" type="button" onclick="window.prevQuestion()" class="w-full sm:w-auto min-h-[46px] px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] text-[#1F3D2B] dark:text-[#F4ECE1] hover:border-[#C8A27A] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer">
+                            &larr; Sebelumnya
+                        </button>
+
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                            <button id="btn-next" type="button" onclick="window.nextQuestion()" class="w-full sm:w-auto min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#C8A27A] hover:bg-[#B88F63] text-[#16291E] shadow-sm transition-all cursor-pointer">
+                                Selanjutnya &rarr;
+                            </button>
+                            <button id="btn-finish" type="button" onclick="window.submitSimulation()" disabled class="w-full sm:w-auto min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-bold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-emerald-600 dark:hover:bg-emerald-700 disabled:bg-[#E2D5C3] dark:disabled:bg-[#2F523C] disabled:text-[#1F3D2B]/40 dark:disabled:text-[#F4ECE1]/40 disabled:cursor-not-allowed text-[#F4ECE1] shadow-sm transition-all cursor-pointer">
+                                Selesai &amp; Lihat Hasil
+                            </button>
+                        </div>
                     </div>
                 </div>
-                <div id="quiz-nav-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
-            </div>
 
-            <!-- Kartu Soal -->
-            <div class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-5 sm:p-7 shadow-sm space-y-5 transition-colors">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span id="quiz-q-number" class="text-xs font-extrabold text-[#F4ECE1] dark:text-[#16291E] bg-[#1F3D2B] dark:bg-[#C8A27A] px-2.5 py-1 rounded-lg">No. 1</span>
-                        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#F4ECE1] dark:bg-[#16291E] text-[#1F3D2B]/80 dark:text-[#F4ECE1]/80 border border-[#E2D5C3] dark:border-[#2F523C]">Ideal: 72 dtk</span>
+                <!-- Sidebar Sticky Desktop / Panel Navigasi Bawah Mobile (4 kolom di PC) -->
+                <aside class="lg:col-span-4 lg:sticky lg:top-6 space-y-4">
+                    <!-- Panel Timer & Progres (Desktop Only) -->
+                    <div class="hidden lg:block bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-5 shadow-sm space-y-4 transition-colors">
+                        <div class="flex items-center gap-2.5">
+                            <svg class="w-9 h-9 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Nugol">
+                                <rect x="4" y="4" width="92" height="92" rx="24" fill="#FAF6F0" stroke="#1F3D2B" stroke-width="5"/>
+                                <rect x="13" y="13" width="74" height="74" rx="18" fill="#1F3D2B"/>
+                                <path d="M35 70V30H43.5L60.5 55.5V30H68V70H59.8L42.5 44V70H35Z" fill="#FAF6F0"/>
+                            </svg>
+                            <div>
+                                <div class="text-sm font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1] leading-tight">Nugol Mini TO</div>
+                                <div id="quiz-progress-text-desk" class="text-xs font-semibold text-[#B88F63] dark:text-[#C8A27A]">0/10 Terjawab</div>
+                            </div>
+                        </div>
+
+                        <div id="quiz-timer-box-desk" class="flex items-center justify-center gap-2 bg-[#1F3D2B] dark:bg-[#16291E] text-[#F4ECE1] border border-[#2F523C] px-4 py-3 rounded-xl transition-colors">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span id="quiz-timer-text-desk" class="font-mono text-2xl font-extrabold tracking-wide">12:00</span>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="w-full h-2.5 bg-[#E2D5C3]/70 dark:bg-[#16291E] rounded-full overflow-hidden">
+                                <div id="quiz-progress-bar-desk" class="h-full bg-[#C8A27A] rounded-full transition-all duration-300" style="width: 0%;"></div>
+                            </div>
+                        </div>
                     </div>
-                    <span id="quiz-q-elapsed" class="text-[11px] font-mono font-bold text-[#1F3D2B]/80 dark:text-[#C8A27A] bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] px-2.5 py-1 rounded-lg">0 dtk</span>
-                </div>
 
-                <p id="quiz-q-text" class="text-sm sm:text-base font-medium text-[#1F3D2B] dark:text-[#F4ECE1] leading-relaxed whitespace-pre-line"></p>
-
-                <!-- Pilihan A-E -->
-                <div id="quiz-options" class="space-y-2.5"></div>
-            </div>
-
-            <!-- Footer Navigasi -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                <button id="btn-prev" type="button" onclick="window.prevQuestion()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] text-[#1F3D2B] dark:text-[#F4ECE1] hover:border-[#C8A27A] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer">
-                    &larr; Sebelumnya
-                </button>
-
-                <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-                    <button id="btn-next" type="button" onclick="window.nextQuestion()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#C8A27A] hover:bg-[#B88F63] text-[#16291E] shadow-sm transition-all cursor-pointer">
-                        Selanjutnya &rarr;
-                    </button>
-                    <button id="btn-finish" type="button" onclick="window.submitSimulation()" disabled class="px-5 py-2.5 rounded-xl text-sm font-bold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-emerald-600 dark:hover:bg-emerald-700 disabled:bg-[#E2D5C3] dark:disabled:bg-[#2F523C] disabled:text-[#1F3D2B]/40 dark:disabled:text-[#F4ECE1]/40 disabled:cursor-not-allowed text-[#F4ECE1] shadow-sm transition-all cursor-pointer">
-                        Selesai &amp; Lihat Hasil
-                    </button>
-                </div>
+                    <!-- Navigasi Nomor 1-10 (Selalu Terlihat di Mobile & Desktop) -->
+                    <div class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-3.5 sm:p-5 shadow-sm transition-colors">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#1F3D2B]/60 dark:text-[#F4ECE1]/60">Navigasi Nomor</span>
+                            <div class="flex items-center gap-2.5 text-[10px] text-[#1F3D2B]/70 dark:text-[#F4ECE1]/70">
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#1F3D2B] dark:bg-emerald-500"></span>Terjawab</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#E2D5C3] dark:bg-[#2F523C]"></span>Belum</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#C8A27A]"></span>Aktif</span>
+                            </div>
+                        </div>
+                        <div id="quiz-nav-grid" class="grid grid-cols-5 gap-2"></div>
+                    </div>
+                </aside>
             </div>
         </section>
 
@@ -289,7 +353,6 @@
                     <h2 id="loading-title" class="text-xl sm:text-2xl font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1]">Mengecek Hasil Simulasi...</h2>
                 </div>
 
-                <!-- Countdown & Progress Bar -->
                 <div class="space-y-2">
                     <div class="flex items-center justify-between gap-2 text-xs font-bold">
                         <span id="loading-phase-label" class="text-[#1F3D2B] dark:text-[#C8A27A]">Tahap 1 • Pemeriksaan hasil</span>
@@ -300,10 +363,8 @@
                     </div>
                 </div>
 
-                <!-- Tahap Bertahap -->
                 <div id="loading-steps" class="space-y-2.5"></div>
 
-                <!-- Panel Error / Batalkan (muncul saat gagal/timeout AI) -->
                 <div id="loading-error-box" class="hidden border border-rose-300 bg-rose-50 dark:bg-rose-950/50 dark:border-rose-800 rounded-2xl p-4 space-y-3">
                     <div class="text-xs sm:text-sm font-extrabold text-rose-900 dark:text-rose-200">Proses AI terhenti</div>
                     <p id="loading-error-text" class="text-xs text-rose-800 dark:text-rose-300 leading-relaxed"></p>
@@ -329,9 +390,8 @@
         </section>
 
         <!-- ==================== 4. HALAMAN RESULT DINAMIS ==================== -->
-        <section id="result-screen" class="hidden fade-in space-y-6">
-            <!-- Header Skor -->
-            <div class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-3xl p-5 sm:p-7 shadow-sm space-y-5 transition-colors">
+        <section id="result-screen" class="hidden fade-in space-y-5">
+            <div class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-3xl p-4 sm:p-7 shadow-sm space-y-4 sm:space-y-5 transition-colors">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <div class="flex flex-wrap items-center gap-2 mb-1">
@@ -341,50 +401,50 @@
                         <h2 class="text-xl sm:text-2xl font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1]">Analisis Weakness &amp; Strongest</h2>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="window.printResults()" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-[#C8A27A] dark:hover:bg-[#B88F63] text-[#F4ECE1] dark:text-[#16291E] shadow-sm transition-all cursor-pointer">
+                    <!-- Tombol Aksi: 2 kolom + 1 penuh di Mobile, sejajar di PC -->
+                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+                        <button type="button" onclick="window.printResults()" class="min-h-[42px] px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-[#C8A27A] dark:hover:bg-[#B88F63] text-[#F4ECE1] dark:text-[#16291E] shadow-sm transition-all cursor-pointer">
                             Cetak Hasil
                         </button>
-                        <button type="button" onclick="window.copySummary()" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] text-[#1F3D2B] dark:text-[#F4ECE1] hover:border-[#C8A27A] shadow-sm transition-all cursor-pointer">
+                        <button type="button" onclick="window.copySummary()" class="min-h-[42px] px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] text-[#1F3D2B] dark:text-[#F4ECE1] hover:border-[#C8A27A] shadow-sm transition-all cursor-pointer">
                             Salin Ringkasan
                         </button>
-                        <button type="button" onclick="window.restartSimulation()" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-[#C8A27A] hover:bg-[#B88F63] text-[#16291E] shadow-sm transition-all cursor-pointer">
+                        <button type="button" onclick="window.restartSimulation()" class="col-span-2 sm:col-span-1 min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#C8A27A] hover:bg-[#B88F63] text-[#16291E] shadow-sm transition-all cursor-pointer">
                             Ulangi Mini TO
                         </button>
                     </div>
                 </div>
 
-                <!-- Stats -->
-                <div class="grid grid-cols-3 gap-3">
-                    <div class="bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-4">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#1F3D2B]/60 dark:text-[#F4ECE1]/60">Skor</span>
-                        <div id="res-score" class="text-xl sm:text-3xl font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1] mt-0.5">0/10</div>
+                <!-- 3 Kartu Statistik Kompak -->
+                <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                    <div class="bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-3 sm:p-4">
+                        <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#1F3D2B]/60 dark:text-[#F4ECE1]/60">Skor</span>
+                        <div id="res-score" class="text-lg sm:text-3xl font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1] mt-0.5 whitespace-nowrap">0/10</div>
                     </div>
-                    <div class="bg-[#C8A27A]/20 dark:bg-[#C8A27A]/15 border border-[#C8A27A]/50 rounded-2xl p-4">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#1F3D2B]/80 dark:text-[#C8A27A]">Akurasi</span>
-                        <div id="res-accuracy" class="text-xl sm:text-3xl font-extrabold text-[#1F3D2B] dark:text-[#C8A27A] mt-0.5">0%</div>
+                    <div class="bg-[#C8A27A]/20 dark:bg-[#C8A27A]/15 border border-[#C8A27A]/50 rounded-2xl p-3 sm:p-4">
+                        <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#1F3D2B]/80 dark:text-[#C8A27A]">Akurasi</span>
+                        <div id="res-accuracy" class="text-lg sm:text-3xl font-extrabold text-[#1F3D2B] dark:text-[#C8A27A] mt-0.5 whitespace-nowrap">0%</div>
                     </div>
-                    <div class="bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-4">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#1F3D2B]/60 dark:text-[#F4ECE1]/60">Waktu</span>
-                        <div id="res-time-used" class="text-xl sm:text-3xl font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1] font-mono mt-0.5">00:00</div>
+                    <div class="bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-3 sm:p-4">
+                        <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#1F3D2B]/60 dark:text-[#F4ECE1]/60">Waktu</span>
+                        <div id="res-time-used" class="text-lg sm:text-3xl font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1] font-mono mt-0.5 whitespace-nowrap">00:00</div>
                     </div>
                 </div>
 
-                <!-- Rekap Error Tag -->
                 <div id="res-tag-summary" class="space-y-2"></div>
             </div>
 
-            <!-- 4 Kartu Kategori -->
-            <div id="res-category-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            <!-- 4 Kartu Kategori (1 Kolom Mobile, 2 Kolom PC) -->
+            <div id="res-category-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
 
             <!-- Engine Alokasi Waktu & Saran Dinamis -->
-            <div id="res-advice-card" class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-3xl p-5 sm:p-7 shadow-sm space-y-5 transition-colors"></div>
+            <div id="res-advice-card" class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-3xl p-4 sm:p-7 shadow-sm space-y-5 transition-colors"></div>
 
             <!-- Rincian Pembahasan & Mikrocek -->
             <div id="res-review-section" class="bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-3xl shadow-sm overflow-hidden transition-colors">
-                <div class="px-5 sm:px-6 py-4 border-b border-[#E2D5C3] dark:border-[#2F523C] space-y-3">
+                <div class="px-4 sm:px-6 py-4 border-b border-[#E2D5C3] dark:border-[#2F523C] space-y-3">
                     <h3 class="text-base font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1]">Pembahasan &amp; Review Pasca-Mikrocek</h3>
-                    <div id="res-microcheck-bar" class="bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-3.5 space-y-2.5"></div>
+                    <div id="res-microcheck-bar" class="bg-[#F4ECE1] dark:bg-[#16291E] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-3 sm:p-3.5 space-y-2.5"></div>
                 </div>
                 <div id="res-review-list" class="divide-y divide-[#E2D5C3] dark:divide-[#2F523C]"></div>
             </div>
@@ -402,7 +462,6 @@
             var LETTERS = ['A', 'B', 'C', 'D', 'E'];
             var ERROR_TAGS = ['Tidak Tahu Konsep', 'Salah Hitung', 'Kurang Teliti', 'Kehabisan Waktu'];
 
-            // 10 soal campuran: PK (2), PM (2), PU (2), PPU (2), PBM (2)
             var QUESTIONS = [
                 {
                     id: 1, subtes: 'PK', topic: 'Bilangan & Eksponen',
@@ -509,7 +568,6 @@
             var AI_KEY_STORAGE = 'mini_to_ai_api_key';
             var AI_PROVIDER_STORAGE = 'mini_to_ai_provider';
 
-            // Sinkronkan tampilan switch tema saat DOM siap
             try {
                 if (typeof window.applyTheme === 'function') {
                     window.applyTheme(document.documentElement.classList.contains('dark') ? 'dark' : 'light');
@@ -569,21 +627,10 @@
                 }
                 for (var i = 0; i < lines.length; i++) {
                     var line = lines[i].trim();
-                    if (!line) {
-                        closeList();
-                        continue;
-                    }
-                    if (/^-{3,}$/.test(line)) {
-                        closeList();
-                        html.push('<hr class="border-[#E2D5C3] dark:border-[#2F523C] my-3">');
-                        continue;
-                    }
+                    if (!line) { closeList(); continue; }
+                    if (/^-{3,}$/.test(line)) { closeList(); html.push('<hr class="border-[#E2D5C3] dark:border-[#2F523C] my-3">'); continue; }
                     var hMatch = line.match(/^#{1,4}\s+(.*)$/);
-                    if (hMatch) {
-                        closeList();
-                        html.push('<h5 class="text-sm font-extrabold text-[#1F3D2B] dark:text-[#C8A27A] mt-2 mb-1">' + inlineFmt(hMatch[1]) + '</h5>');
-                        continue;
-                    }
+                    if (hMatch) { closeList(); html.push('<h5 class="text-sm font-extrabold text-[#1F3D2B] dark:text-[#C8A27A] mt-2 mb-1">' + inlineFmt(hMatch[1]) + '</h5>'); continue; }
                     var bMatch = line.match(/^(?:[-*•]|\d+\.)\s+(.*)$/);
                     if (bMatch) {
                         if (!inList) { html.push('<ul class="list-disc pl-5 space-y-1 text-sm leading-relaxed">'); inList = true; }
@@ -637,16 +684,29 @@
             }
 
             function updateTimerUI() {
+                var formatted = formatMMSS(state.remainingSec);
                 var tText = document.getElementById('quiz-timer-text');
+                var tTextDesk = document.getElementById('quiz-timer-text-desk');
                 var tBox = document.getElementById('quiz-timer-box');
+                var tBoxDesk = document.getElementById('quiz-timer-box-desk');
                 var qElapsed = document.getElementById('quiz-q-elapsed');
-                if (tText) tText.textContent = formatMMSS(state.remainingSec);
+                if (tText) tText.textContent = formatted;
+                if (tTextDesk) tTextDesk.textContent = formatted;
                 if (qElapsed) qElapsed.textContent = state.timeSpent[state.currentIndex] + ' dtk';
-                if (tBox) {
-                    if (state.remainingSec <= 60) tBox.className = 'shrink-0 flex items-center gap-2 bg-rose-600 text-white px-3.5 py-2 rounded-xl transition-colors animate-pulse';
-                    else if (state.remainingSec <= 180) tBox.className = 'shrink-0 flex items-center gap-2 bg-[#C8A27A] text-[#16291E] px-3.5 py-2 rounded-xl transition-colors';
-                    else tBox.className = 'shrink-0 flex items-center gap-2 bg-[#1F3D2B] dark:bg-[#16291E] text-[#F4ECE1] border border-[#2F523C] px-3.5 py-2 rounded-xl transition-colors';
+
+                var clsMobile, clsDesk;
+                if (state.remainingSec <= 60) {
+                    clsMobile = 'shrink-0 flex items-center gap-1.5 bg-rose-600 text-white px-3 py-1.5 rounded-xl transition-colors animate-pulse';
+                    clsDesk = 'flex items-center justify-center gap-2 bg-rose-600 text-white px-4 py-3 rounded-xl transition-colors animate-pulse';
+                } else if (state.remainingSec <= 180) {
+                    clsMobile = 'shrink-0 flex items-center gap-1.5 bg-[#C8A27A] text-[#16291E] px-3 py-1.5 rounded-xl transition-colors';
+                    clsDesk = 'flex items-center justify-center gap-2 bg-[#C8A27A] text-[#16291E] px-4 py-3 rounded-xl transition-colors';
+                } else {
+                    clsMobile = 'shrink-0 flex items-center gap-1.5 bg-[#1F3D2B] dark:bg-[#16291E] text-[#F4ECE1] border border-[#2F523C] px-3 py-1.5 rounded-xl transition-colors';
+                    clsDesk = 'flex items-center justify-center gap-2 bg-[#1F3D2B] dark:bg-[#16291E] text-[#F4ECE1] border border-[#2F523C] px-4 py-3 rounded-xl transition-colors';
                 }
+                if (tBox) tBox.className = clsMobile;
+                if (tBoxDesk) tBoxDesk.className = clsDesk;
             }
 
             function startTimer() {
@@ -674,6 +734,16 @@
                 document.getElementById('quiz-topic-label').textContent = q.topic;
                 document.getElementById('quiz-progress-text').textContent = answeredCount + '/' + QUESTIONS.length + ' Terjawab';
                 document.getElementById('quiz-progress-bar').style.width = pct + '%';
+
+                var subDesk = document.getElementById('quiz-subtes-badge-desk');
+                var topDesk = document.getElementById('quiz-topic-label-desk');
+                var progDesk = document.getElementById('quiz-progress-text-desk');
+                var barDesk = document.getElementById('quiz-progress-bar-desk');
+                if (subDesk) subDesk.textContent = q.subtes;
+                if (topDesk) topDesk.textContent = q.topic;
+                if (progDesk) progDesk.textContent = answeredCount + '/' + QUESTIONS.length + ' Terjawab';
+                if (barDesk) barDesk.style.width = pct + '%';
+
                 document.getElementById('quiz-q-number').textContent = 'No. ' + q.id;
                 document.getElementById('quiz-q-text').innerHTML = formatMathHtml(q.text);
                 document.getElementById('quiz-q-elapsed').textContent = state.timeSpent[state.currentIndex] + ' dtk';
@@ -684,7 +754,7 @@
                     var cls = isActive ? 'bg-[#C8A27A] text-[#16291E] border-[#B88F63] shadow-sm ring-2 ring-[#C8A27A]/50'
                         : isDone ? 'bg-[#1F3D2B] dark:bg-emerald-600 text-[#F4ECE1] border-[#1F3D2B] dark:border-emerald-500'
                         : 'bg-[#F4ECE1] dark:bg-[#16291E] text-[#1F3D2B]/70 dark:text-[#F4ECE1]/70 border-[#E2D5C3] dark:border-[#2F523C] hover:border-[#C8A27A]';
-                    return '<button type="button" onclick="window.jumpToQuestion(' + idx + ')" class="h-9 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ' + cls + '">' + (idx + 1) + '</button>';
+                    return '<button type="button" onclick="window.jumpToQuestion(' + idx + ')" class="h-10 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ' + cls + '">' + (idx + 1) + '</button>';
                 }).join('');
                 document.getElementById('quiz-nav-grid').innerHTML = navHtml;
 
@@ -696,9 +766,9 @@
                     var badgeCls = selected
                         ? 'bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E]'
                         : 'bg-[#E2D5C3]/70 dark:bg-[#2F523C] text-[#1F3D2B] dark:text-[#F4ECE1]';
-                    return '<button type="button" onclick="window.selectOption(' + idx + ')" class="w-full text-left flex items-center gap-3 p-3.5 rounded-2xl border transition-all cursor-pointer ' + boxCls + '">' +
+                    return '<button type="button" onclick="window.selectOption(' + idx + ')" class="w-full min-h-[48px] text-left flex items-center gap-3 p-3.5 rounded-2xl border transition-all cursor-pointer ' + boxCls + '">' +
                         '<span class="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center text-xs font-extrabold ' + badgeCls + '">' + LETTERS[idx] + '</span>' +
-                        '<span class="text-sm font-medium text-[#1F3D2B] dark:text-[#F4ECE1]">' + formatMathHtml(opt) + '</span>' +
+                        '<span class="text-[13px] sm:text-sm font-medium text-[#1F3D2B] dark:text-[#F4ECE1]">' + formatMathHtml(opt) + '</span>' +
                     '</button>';
                 }).join('');
                 document.getElementById('quiz-options').innerHTML = optHtml;
@@ -1028,7 +1098,7 @@
                     ? '<div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1]">Mode pembahasan</span><button type="button" onclick="window.backToFinalResults()" class="px-3 py-2 rounded-lg text-xs font-bold bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] cursor-pointer">Kembali ke Hasil</button></div>'
                     : '<div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1]">Status Validasi Mikrocek: <span class="text-[#B88F63] dark:text-[#C8A27A]">' + validatedCount + '/' + wrongCount + '</span></span>' + (pendingIndices.length > 0 ? '<button type="button" onclick="window.jumpNextUnchecked()" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-[#C8A27A] hover:bg-[#B88F63] text-[#16291E] cursor-pointer">Lompat ke Belum Mikrocek &rarr;</button>' : '') + '</div><div class="flex flex-wrap items-center gap-1.5">' + filters.map(function (f) {
                         var active = state.reviewFilter === f.key;
-                        return '<button type="button" onclick="window.setFilter(&#39;' + f.key + '&#39;)" class="px-3 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ' + (active ? 'bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] border-[#1F3D2B] dark:border-[#C8A27A]' : 'bg-[#FAF6F0] dark:bg-[#1F3D2B] text-[#1F3D2B]/75 dark:text-[#F4ECE1]/75 border-[#E2D5C3] dark:border-[#2F523C] hover:border-[#C8A27A]') + '">' + f.label + '</button>';
+                        return '<button type="button" onclick="window.setFilter(&#39;' + f.key + '&#39;)" class="min-h-[34px] px-3 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ' + (active ? 'bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] border-[#1F3D2B] dark:border-[#C8A27A]' : 'bg-[#FAF6F0] dark:bg-[#1F3D2B] text-[#1F3D2B]/75 dark:text-[#F4ECE1]/75 border-[#E2D5C3] dark:border-[#2F523C] hover:border-[#C8A27A]') + '">' + f.label + '</button>';
                     }).join('') + '</div>';
 
                 var filtered = QUESTIONS.map(function (q, idx) { return { q: q, idx: idx }; }).filter(function (entry) {
@@ -1054,7 +1124,7 @@
                         if (!isCorrect && !state.reviewOnly) {
                             microBlock = '<div class="border rounded-2xl p-3.5 space-y-2 ' + (chosenTag ? 'bg-[#F4ECE1] dark:bg-[#16291E] border-[#E2D5C3] dark:border-[#2F523C]' : 'bg-[#C8A27A]/15 border-[#C8A27A]/70') + '"><div class="text-[11px] font-bold text-[#1F3D2B]/70 dark:text-[#F4ECE1]/70">Pilih penyebab kesalahan (mikrocek)</div><div class="flex flex-wrap items-center gap-1.5">' + ERROR_TAGS.map(function (tag) {
                                 var active = chosenTag === tag;
-                                return '<button type="button" onclick="window.setErrorTag(' + idx + ', &#39;' + tag + '&#39;)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ' + (active ? 'bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] border-[#1F3D2B] dark:border-[#C8A27A]' : 'bg-[#FAF6F0] dark:bg-[#1F3D2B] text-[#1F3D2B] dark:text-[#F4ECE1] border-[#E2D5C3] dark:border-[#2F523C] hover:border-[#C8A27A]') + '">' + tag + '</button>';
+                                return '<button type="button" onclick="window.setErrorTag(' + idx + ', &#39;' + tag + '&#39;)" class="min-h-[36px] px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ' + (active ? 'bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] border-[#1F3D2B] dark:border-[#C8A27A]' : 'bg-[#FAF6F0] dark:bg-[#1F3D2B] text-[#1F3D2B] dark:text-[#F4ECE1] border-[#E2D5C3] dark:border-[#2F523C] hover:border-[#C8A27A]') + '">' + tag + '</button>';
                             }).join('') + '</div>' + (chosenTag ? '<p class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">&#10003; Tercatat: ' + chosenTag + '</p>' : '<p class="text-[11px] font-semibold text-[#B88F63] dark:text-[#C8A27A]">Belum dipilih</p>') + '</div>';
                         }
                         return '<div id="review-card-' + idx + '" class="p-4 sm:p-5 space-y-3 transition-colors"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-2"><span class="text-xs font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1]">No. ' + q.id + '</span><span class="text-[11px] font-semibold bg-[#F4ECE1] dark:bg-[#16291E] text-[#1F3D2B]/80 dark:text-[#F4ECE1]/80 border border-[#E2D5C3] dark:border-[#2F523C] px-2 py-0.5 rounded-md">' + q.subtes + ' &bull; ' + q.topic + '</span><span class="text-[11px] font-mono px-2 py-0.5 rounded-md border ' + sig.cls + '">' + state.timeSpent[idx] + ' dtk · ' + sig.hint + '</span></div><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ' + ind.cls + '">' + ind.label + '</span></div><p class="text-sm text-[#1F3D2B] dark:text-[#F4ECE1] whitespace-pre-line leading-relaxed">' + formatMathHtml(q.text) + '</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"><div class="rounded-xl px-3 py-2 border ' + (isCorrect ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200' : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200') + '"><strong>Jawabanmu:</strong> ' + userText + '</div><div class="rounded-xl px-3 py-2 border bg-[#F4ECE1] dark:bg-[#16291E] border-[#E2D5C3] dark:border-[#2F523C] text-[#1F3D2B] dark:text-[#F4ECE1]"><strong>Kunci:</strong> ' + keyText + '</div></div><div class="text-xs text-[#1F3D2B]/85 dark:text-[#F4ECE1]/85 bg-[#F4ECE1]/70 dark:bg-[#16291E]/70 border border-[#E2D5C3] dark:border-[#2F523C] rounded-xl p-3 whitespace-pre-line leading-relaxed"><strong class="text-[#1F3D2B] dark:text-[#C8A27A]">Pembahasan:</strong>\n' + formatMathHtml(q.exp) + '</div>' + microBlock + '</div>';
@@ -1064,13 +1134,13 @@
                 if (state.reviewOnly) {
                     actionBox.innerHTML = '';
                 } else if (state.adviceReady) {
-                    actionBox.innerHTML = '<div class="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-4 shadow-sm"><p class="text-xs opacity-80 font-semibold">Analisis selesai.</p><button type="button" onclick="window.openDiscussion()" class="px-5 py-3 rounded-xl text-sm font-extrabold bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] cursor-pointer">Cek Pembahasan</button></div>';
+                    actionBox.innerHTML = '<div class="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center bg-[#FAF6F0] dark:bg-[#1F3D2B] border border-[#E2D5C3] dark:border-[#2F523C] rounded-2xl p-4 shadow-sm"><p class="text-xs opacity-80 font-semibold">Analisis selesai.</p><button type="button" onclick="window.openDiscussion()" class="min-h-[44px] px-5 py-2.5 rounded-xl text-sm font-extrabold bg-[#1F3D2B] dark:bg-[#C8A27A] text-[#F4ECE1] dark:text-[#16291E] cursor-pointer">Cek Pembahasan</button></div>';
                 } else {
                     var remaining = wrongCount - validatedCount;
                     var aiDisabled = remaining > 0 || state.aiGenerating;
                     var savedKey = '', savedProvider = 'gemini';
                     try { savedKey = localStorage.getItem(AI_KEY_STORAGE) || ''; savedProvider = localStorage.getItem(AI_PROVIDER_STORAGE) || 'gemini'; } catch (e) {}
-                    actionBox.innerHTML = '<div class="rounded-3xl border-2 border-[#C8A27A] bg-[#FAF6F0] dark:bg-[#1F3D2B] p-5 sm:p-6 shadow-md space-y-4"><div class="flex items-center gap-2"><span class="text-xl">&#128073;</span><h3 class="text-base font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1]">Satu langkah lagi: pilih sumber saran</h3></div><p class="text-sm opacity-85">Selesaikan mikrocek, lalu pilih <strong>saran sistem</strong> atau <strong>generate AI langsung di halaman</strong>.</p><div class="space-y-1.5"><div class="flex justify-between text-xs font-bold"><span>Mikrocek selesai</span><span>' + validatedCount + '/' + wrongCount + '</span></div><div class="h-2.5 rounded-full bg-[#E2D5C3]/70 dark:bg-[#16291E] overflow-hidden"><div class="h-full bg-[#C8A27A] rounded-full" style="width:' + (wrongCount ? validatedCount / wrongCount * 100 : 100) + '%"></div></div></div>' + (remaining > 0 ? '<p class="text-[11px] font-bold text-[#B88F63] dark:text-[#C8A27A]">Masih ada ' + remaining + ' mikrocek yang belum dipilih.</p>' : '<p class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">Semua mikrocek selesai.</p>') + '<button type="button" onclick="window.requestAdvice()" ' + (aiDisabled ? 'disabled' : '') + ' class="w-full px-4 py-3 rounded-xl text-sm font-extrabold text-[#F4ECE1] dark:text-[#16291E] shadow-sm text-left cursor-pointer ' + (aiDisabled ? 'bg-[#E2D5C3] dark:bg-[#2F523C] text-[#1F3D2B]/40 dark:text-[#F4ECE1]/40 cursor-not-allowed' : 'bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-[#C8A27A] dark:hover:bg-[#B88F63]') + '"><div>Saran Sistem (tanpa API)</div><div class="text-[11px] font-semibold opacity-90 mt-0.5">Rangkuman otomatis berdasarkan tag mikrocek</div></button><div class="rounded-2xl border border-[#E2D5C3] dark:border-[#2F523C] bg-[#F4ECE1] dark:bg-[#16291E] p-4 space-y-3 ' + (remaining > 0 ? 'opacity-50 pointer-events-none' : '') + '"><div class="text-sm font-extrabold">Generate AI langsung di halaman</div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><label class="text-[11px] font-bold opacity-80 sm:col-span-1">Model AI<select id="ai-provider-select" class="mt-1 w-full rounded-lg border border-[#E2D5C3] dark:border-[#2F523C] px-2.5 py-2 text-xs font-semibold text-[#1F3D2B] dark:text-[#F4ECE1] bg-[#FAF6F0] dark:bg-[#1F3D2B]"><option value="gemini"' + (savedProvider === 'gemini' ? ' selected' : '') + '>Gemini (gratis)</option><option value="openai"' + (savedProvider === 'openai' ? ' selected' : '') + '>OpenAI (GPT)</option></select></label><label class="text-[11px] font-bold opacity-80 sm:col-span-2">API Key<input id="ai-api-key-input" type="password" autocomplete="off" placeholder="Tempel API key di sini" value="' + escapeHtml(savedKey) + '" class="mt-1 w-full rounded-lg border border-[#E2D5C3] dark:border-[#2F523C] px-2.5 py-2 text-xs font-mono text-[#1F3D2B] dark:text-[#F4ECE1] bg-[#FAF6F0] dark:bg-[#1F3D2B]" /></label></div><div class="flex flex-wrap gap-2 items-center"><button type="button" onclick="window.generateAIAdvice()" ' + (state.aiGenerating ? 'disabled' : '') + ' class="px-5 py-2.5 rounded-xl text-sm font-extrabold text-[#16291E] shadow-sm cursor-pointer ' + (state.aiGenerating ? 'bg-[#E2D5C3] cursor-not-allowed' : 'bg-[#C8A27A] hover:bg-[#B88F63]') + '">' + (state.aiGenerating ? 'Sedang generate...' : 'Generate Saran AI') + '</button><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] font-bold text-[#1F3D2B] dark:text-[#C8A27A] underline">Ambil key Gemini gratis →</a></div><div class="flex flex-wrap gap-1.5"><button type="button" onclick="window.askAI(&#39;chatgpt&#39;)" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold bg-[#1F3D2B] dark:bg-[#2F523C] text-[#F4ECE1] cursor-pointer">Salin → ChatGPT</button><button type="button" onclick="window.askAI(&#39;claude&#39;)" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold bg-[#B88F63] text-white cursor-pointer">Salin → Claude</button><button type="button" onclick="window.askAI(&#39;gemini&#39;)" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold bg-blue-600 text-white cursor-pointer">Salin → Gemini Web</button><button type="button" onclick="window.askAI(&#39;grok&#39;)" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold bg-zinc-800 text-white cursor-pointer">Salin → Grok</button></div></div></div>';
+                    actionBox.innerHTML = '<div class="rounded-3xl border-2 border-[#C8A27A] bg-[#FAF6F0] dark:bg-[#1F3D2B] p-4 sm:p-6 shadow-md space-y-4"><div class="flex items-center gap-2"><span class="text-xl">&#128073;</span><h3 class="text-base font-extrabold text-[#1F3D2B] dark:text-[#F4ECE1]">Satu langkah lagi: pilih sumber saran</h3></div><p class="text-sm opacity-85">Selesaikan mikrocek, lalu pilih <strong>saran sistem</strong> atau <strong>generate AI langsung di halaman</strong>.</p><div class="space-y-1.5"><div class="flex justify-between text-xs font-bold"><span>Mikrocek selesai</span><span>' + validatedCount + '/' + wrongCount + '</span></div><div class="h-2.5 rounded-full bg-[#E2D5C3]/70 dark:bg-[#16291E] overflow-hidden"><div class="h-full bg-[#C8A27A] rounded-full" style="width:' + (wrongCount ? validatedCount / wrongCount * 100 : 100) + '%"></div></div></div>' + (remaining > 0 ? '<p class="text-[11px] font-bold text-[#B88F63] dark:text-[#C8A27A]">Masih ada ' + remaining + ' mikrocek yang belum dipilih.</p>' : '<p class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">Semua mikrocek selesai.</p>') + '<button type="button" onclick="window.requestAdvice()" ' + (aiDisabled ? 'disabled' : '') + ' class="w-full min-h-[48px] px-4 py-3 rounded-xl text-sm font-extrabold text-[#F4ECE1] dark:text-[#16291E] shadow-sm text-left cursor-pointer ' + (aiDisabled ? 'bg-[#E2D5C3] dark:bg-[#2F523C] text-[#1F3D2B]/40 dark:text-[#F4ECE1]/40 cursor-not-allowed' : 'bg-[#1F3D2B] hover:bg-[#162C1F] dark:bg-[#C8A27A] dark:hover:bg-[#B88F63]') + '"><div>Saran Sistem (tanpa API)</div><div class="text-[11px] font-semibold opacity-90 mt-0.5">Rangkuman otomatis berdasarkan tag mikrocek</div></button><div class="rounded-2xl border border-[#E2D5C3] dark:border-[#2F523C] bg-[#F4ECE1] dark:bg-[#16291E] p-4 space-y-3 ' + (remaining > 0 ? 'opacity-50 pointer-events-none' : '') + '"><div class="text-sm font-extrabold">Generate AI langsung di halaman</div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><label class="text-[11px] font-bold opacity-80 sm:col-span-1">Model AI<select id="ai-provider-select" class="mt-1 w-full rounded-lg border border-[#E2D5C3] dark:border-[#2F523C] px-2.5 py-2 text-xs font-semibold text-[#1F3D2B] dark:text-[#F4ECE1] bg-[#FAF6F0] dark:bg-[#1F3D2B]"><option value="gemini"' + (savedProvider === 'gemini' ? ' selected' : '') + '>Gemini (gratis)</option><option value="openai"' + (savedProvider === 'openai' ? ' selected' : '') + '>OpenAI (GPT)</option></select></label><label class="text-[11px] font-bold opacity-80 sm:col-span-2">API Key<input id="ai-api-key-input" type="password" autocomplete="off" placeholder="Tempel API key di sini" value="' + escapeHtml(savedKey) + '" class="mt-1 w-full rounded-lg border border-[#E2D5C3] dark:border-[#2F523C] px-2.5 py-2 text-xs font-mono text-[#1F3D2B] dark:text-[#F4ECE1] bg-[#FAF6F0] dark:bg-[#1F3D2B]" /></label></div><div class="flex flex-wrap gap-2 items-center"><button type="button" onclick="window.generateAIAdvice()" ' + (state.aiGenerating ? 'disabled' : '') + ' class="min-h-[42px] px-5 py-2 rounded-xl text-sm font-extrabold text-[#16291E] shadow-sm cursor-pointer ' + (state.aiGenerating ? 'bg-[#E2D5C3] cursor-not-allowed' : 'bg-[#C8A27A] hover:bg-[#B88F63]') + '">' + (state.aiGenerating ? 'Sedang generate...' : 'Generate Saran AI') + '</button><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] font-bold text-[#1F3D2B] dark:text-[#C8A27A] underline">Ambil key Gemini gratis →</a></div><div class="flex flex-wrap gap-1.5"><button type="button" onclick="window.askAI(&#39;chatgpt&#39;)" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold bg-[#1F3D2B] dark:bg-[#2F523C] text-[#F4ECE1] cursor-pointer">Salin → ChatGPT</button><button type="button" onclick="window.askAI(&#39;claude&#39;)" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold bg-[#B88F63] text-white cursor-pointer">Salin → Claude</button><button type="button" onclick="window.askAI(&#39;gemini&#39;)" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold bg-blue-600 text-white cursor-pointer">Salin → Gemini Web</button><button type="button" onclick="window.askAI(&#39;grok&#39;)" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold bg-zinc-800 text-white cursor-pointer">Salin → Grok</button></div></div></div>';
                 }
             }
 
@@ -1174,11 +1244,8 @@
             function parseJsonSafe(res) {
                 return res.text().then(function (raw) {
                     if (!raw || !raw.trim()) return {};
-                    try {
-                        return JSON.parse(raw);
-                    } catch (e) {
-                        throw new Error('Respons server bukan JSON valid (HTTP ' + res.status + ').');
-                    }
+                    try { return JSON.parse(raw); }
+                    catch (e) { throw new Error('Respons server bukan JSON valid (HTTP ' + res.status + ').'); }
                 });
             }
 
