@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Mini TO UTBK">
+    <meta name="format-detection" content="telephone=no">
+    <title>Simulasi Full Mini TO UTBK — Analisis Weakness &amp; Strongest</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        };
+    </script>
+    <style>
+        html, body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        body {
+            padding-top: env(safe-area-inset-top);
+            padding-right: env(safe-area-inset-right);
+            padding-bottom: env(safe-area-inset-bottom);
+            padding-left: env(safe-area-inset-left);
+        }
+        button, a, select, input {
+            touch-action: manipulation;
+        }
+        @media (max-width: 640px) {
+            input, select, textarea { font-size: 16px !important; }
+        }
+        .fade-in { animation: fadeIn 0.25s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .spin-slow { animation: spin 1.6s linear infinite; }
+        @media print {
+            body { background: #fff !important; }
+            #start-screen, #quiz-screen, #loading-screen, #res-review-section, #res-result-actions, #toast { display: none !important; }
+            #result-screen { display: block !important; }
+            #res-category-cards, #res-advice-card { break-inside: avoid; }
+            main { max-width: none !important; padding: 0 !important; }
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg">
+        Ringkasan berhasil disalin!
+    </div>
+
+    <main class="max-w-4xl w-full mx-auto px-4 py-6 sm:py-10 flex-1 flex flex-col">
+
+        <!-- ==================== 1. BERANDA (RINGKAS & LANGSUNG) ==================== -->
+        <section id="start-screen" class="fade-in my-auto">
+            <div class="bg-white border border-slate-200 rounded-3xl p-7 sm:p-12 shadow-sm text-center space-y-7 max-w-2xl mx-auto">
+                <div class="space-y-2.5">
+                    <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                        Simulasi Full Mini TO UTBK
+                    </h1>
+                    <p class="text-sm sm:text-base font-medium text-slate-500">
+                        10 soal campuran &bull; 12:00 &bull; 5 subtes (PK, PM, PU, PPU, PBM)
+                    </p>
+                </div>
+
+                <!-- Pill Strip -->
+                <div class="flex flex-wrap items-center justify-center gap-2.5">
+                    <span class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                        10 Soal
+                    </span>
+                    <span class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                        12 Menit
+                    </span>
+                </div>
+
+                <!-- Primary CTA -->
+                <button
+                    id="btn-start"
+                    type="button"
+                    onclick="window.startSimulation()"
+                    class="w-full sm:w-auto sm:min-w-[260px] mx-auto py-4 px-8 rounded-2xl text-base font-extrabold bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white shadow-lg shadow-indigo-200 transition-all cursor-pointer inline-flex items-center justify-center gap-2"
+                >
+                    Mulai Mini TO
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 2. LAYAR SIMULASI (10 SOAL) ==================== -->
+        <section id="quiz-screen" class="hidden fade-in space-y-5">
+            <!-- Header Sticky -->
+            <header class="sticky top-3 z-20 bg-white/95 backdrop-blur border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span id="quiz-subtes-badge" class="text-[11px] font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-md">PK</span>
+                            <span id="quiz-topic-label" class="text-xs font-semibold text-slate-500 truncate">Topik</span>
+                        </div>
+                        <div id="quiz-progress-text" class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5">0/10 Terjawab</div>
+                    </div>
+
+                    <!-- Countdown Timer Gabungan -->
+                    <div id="quiz-timer-box" class="shrink-0 flex items-center gap-2 bg-slate-900 text-white px-3.5 py-2 rounded-xl transition-colors">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span id="quiz-timer-text" class="font-mono text-sm sm:text-base font-extrabold tracking-wide">12:00</span>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="quiz-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                </div>
+            </header>
+
+            <!-- Navigasi Nomor 1-10 -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Navigasi Nomor</span>
+                    <div class="flex items-center gap-3 text-[11px] text-slate-500">
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Terjawab</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200"></span>Belum</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600"></span>Aktif</span>
+                    </div>
+                </div>
+                <div id="quiz-nav-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+            </div>
+
+            <!-- Kartu Soal -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="quiz-q-number" class="text-xs font-extrabold text-white bg-indigo-600 px-2.5 py-1 rounded-lg">No. 1</span>
+                        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">Ideal: 72 dtk</span>
+                    </div>
+                    <span id="quiz-q-elapsed" class="text-[11px] font-mono font-bold text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">0 dtk</span>
+                </div>
+
+                <p id="quiz-q-text" class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed whitespace-pre-line"></p>
+
+                <!-- Pilihan A-E -->
+                <div id="quiz-options" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Footer Navigasi -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                <button id="btn-prev" type="button" onclick="window.prevQuestion()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer">
+                    &larr; Sebelumnya
+                </button>
+
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                    <button id="btn-next" type="button" onclick="window.nextQuestion()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all cursor-pointer">
+                        Selanjutnya &rarr;
+                    </button>
+                    <button id="btn-finish" type="button" onclick="window.submitSimulation()" disabled class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:hover:bg-slate-300 disabled:cursor-not-allowed text-white shadow-sm transition-all cursor-pointer">
+                        Selesai &amp; Lihat Hasil
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. LAYAR LOADING ANALISIS ==================== -->
+        <section id="loading-screen" class="hidden fade-in my-auto">
+            <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 shadow-sm max-w-xl mx-auto space-y-6">
+                <div class="flex flex-col items-center text-center space-y-3">
+                    <div id="loading-spinner-wrap" class="w-14 h-14 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center">
+                        <svg class="w-8 h-8 text-indigo-600 spin-slow" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                            <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V1C5.925 1 1 5.925 1 12h3z"></path>
+                        </svg>
+                    </div>
+                    <h2 id="loading-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">Mengecek Hasil Simulasi...</h2>
+                </div>
+
+                <!-- Countdown & Progress Bar -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2 text-xs font-bold">
+                        <span id="loading-phase-label" class="text-indigo-700">Tahap 1 • Pemeriksaan hasil</span>
+                        <span id="loading-countdown" class="font-mono text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full shrink-0">10s</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="loading-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-700 ease-out" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- Tahap Bertahap -->
+                <div id="loading-steps" class="space-y-2.5"></div>
+
+                <!-- Panel Error / Batalkan (muncul saat gagal/timeout AI) -->
+                <div id="loading-error-box" class="hidden border border-rose-200 bg-rose-50 rounded-2xl p-4 space-y-3">
+                    <div class="text-xs sm:text-sm font-extrabold text-rose-900">Proses AI terhenti</div>
+                    <p id="loading-error-text" class="text-xs text-rose-800 leading-relaxed"></p>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="window.retryAIAdvice()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">
+                            Coba Lagi
+                        </button>
+                        <button type="button" onclick="window.requestAdvice()" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer">
+                            Pakai Saran Sistem
+                        </button>
+                        <button type="button" onclick="window.cancelAILoading()" class="px-4 py-2 rounded-xl text-xs font-bold bg-white border border-rose-200 text-rose-800 hover:bg-rose-100 cursor-pointer">
+                            Kembali ke Hasil
+                        </button>
+                    </div>
+                </div>
+
+                <div id="loading-cancel-wrap" class="hidden text-center">
+                    <button type="button" onclick="window.cancelAILoading()" class="text-xs font-bold text-slate-500 hover:text-slate-800 underline cursor-pointer">
+                        Batalkan &amp; kembali ke hasil
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 4. HALAMAN RESULT DINAMIS ==================== -->
+        <section id="result-screen" class="hidden fade-in space-y-6">
+            <!-- Header Skor -->
+            <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <span id="res-mode-badge" class="text-[11px] font-extrabold bg-slate-900 text-white px-2.5 py-0.5 rounded-full">Mode Analisis</span>
+                            <span id="res-timeout-badge" class="hidden text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full">Waktu Habis</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Analisis Weakness &amp; Strongest</h2>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="window.printResults()" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all cursor-pointer">
+                            Cetak Hasil
+                        </button>
+                        <button type="button" onclick="window.copySummary()" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition-all cursor-pointer">
+                            Salin Ringkasan
+                        </button>
+                        <button type="button" onclick="window.restartSimulation()" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all cursor-pointer">
+                            Ulangi Mini TO
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Skor</span>
+                        <div id="res-score" class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">0/10</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Akurasi</span>
+                        <div id="res-accuracy" class="text-xl sm:text-3xl font-extrabold text-indigo-700 mt-0.5">0%</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Waktu</span>
+                        <div id="res-time-used" class="text-xl sm:text-3xl font-extrabold text-slate-900 font-mono mt-0.5">00:00</div>
+                    </div>
+                </div>
+
+                <!-- Rekap Error Tag -->
+                <div id="res-tag-summary" class="space-y-2"></div>
+            </div>
+
+            <!-- 4 Kartu Kategori -->
+            <div id="res-category-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+            <!-- Engine Alokasi Waktu & Saran Dinamis -->
+            <div id="res-advice-card" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-5"></div>
+
+            <!-- Rincian Pembahasan & Mikrocek -->
+            <div id="res-review-section" class="bg-white border border-slate-200 rounded-3xl shadow-sm overflow-hidden">
+                <div class="px-5 sm:px-6 py-4 border-b border-slate-100 space-y-3">
+                    <h3 class="text-base font-extrabold text-slate-900">Pembahasan &amp; Review Pasca-Mikrocek</h3>
+                    <div id="res-microcheck-bar" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5"></div>
+                </div>
+                <div id="res-review-list" class="divide-y divide-slate-100"></div>
+            </div>
+            <div id="res-result-actions" class="hidden"></div>
+        </section>
+
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var TOTAL_SECONDS = 720; // 12:00
+            var AI_TIMEOUT_MS = 60000; // batas maksimum 60 detik (1 menit)
+            var LETTERS = ['A', 'B', 'C', 'D', 'E'];
+            var ERROR_TAGS = ['Tidak Tahu Konsep', 'Salah Hitung', 'Kurang Teliti', 'Kehabisan Waktu'];
+
+            // 10 soal campuran: PK (2), PM (2), PU (2), PPU (2), PBM (2)
+            var QUESTIONS = [
+                {
+                    id: 1, subtes: 'PK', topic: 'Bilangan & Eksponen',
+                    text: 'Jika 2^x = 8 dan 3^y = 27, maka nilai dari x^2 + y adalah...',
+                    options: ['9', '10', '12', '15', '18'], answer: 2,
+                    exp: '2^x = 2^3 ⇒ x = 3.\n3^y = 3^3 ⇒ y = 3.\nx^2 + y = 3^2 + 3 = 9 + 3 = 12.'
+                },
+                {
+                    id: 2, subtes: 'PK', topic: 'Geometri Sudut',
+                    text: 'Sebuah segitiga memiliki besar sudut 2x, 3x, dan 4x. Besar sudut terbesar pada segitiga tersebut adalah...',
+                    options: ['40°', '60°', '72°', '80°', '90°'], answer: 3,
+                    exp: '2x + 3x + 4x = 180° ⇒ 9x = 180° ⇒ x = 20°.\nSudut terbesar = 4(20°) = 80°.'
+                },
+                {
+                    id: 3, subtes: 'PM', topic: 'Aritmetika Sosial',
+                    text: 'Harga sebuah buku setelah didiskon 20% adalah Rp64.000. Harga buku sebelum diskon adalah...',
+                    options: ['Rp75.000', 'Rp76.800', 'Rp80.000', 'Rp82.000', 'Rp84.000'], answer: 2,
+                    exp: 'Harga setelah diskon 20% = 80% × harga awal = Rp64.000.\nHarga awal = Rp64.000 / 0,8 = Rp80.000.'
+                },
+                {
+                    id: 4, subtes: 'PM', topic: 'Peluang & Kombinatorika',
+                    text: 'Dua buah dadu dilambungkan bersamaan satu kali. Peluang munculnya mata dadu berjumlah 9 adalah...',
+                    options: ['1/12', '1/9', '1/6', '5/36', '2/9'], answer: 1,
+                    exp: 'Pasangan mata dadu berjumlah 9: (3,6), (4,5), (5,4), dan (6,3) → 4 kejadian.\nTotal ruang sampel = 36, sehingga peluang = 4/36 = 1/9.'
+                },
+                {
+                    id: 5, subtes: 'PU', topic: 'Pola Bilangan',
+                    text: 'Perhatikan barisan bilangan: 3, 6, 12, 24, 48, ... Bilangan selanjutnya adalah...',
+                    options: ['60', '72', '84', '96', '108'], answer: 3,
+                    exp: 'Barisan ini merupakan barisan geometri dengan rasio r = 2.\nBilangan selanjutnya = 48 × 2 = 96.'
+                },
+                {
+                    id: 6, subtes: 'PU', topic: 'Silogisme',
+                    text: 'Semua mahasiswa baru mengikuti orientasi.\nSebagian peserta orientasi membawa laptop.\nSimpulan yang paling tepat adalah...',
+                    options: [
+                        'Semua mahasiswa baru membawa laptop.',
+                        'Sebagian mahasiswa baru pasti membawa laptop.',
+                        'Semua yang membawa laptop adalah mahasiswa baru.',
+                        'Tidak dapat ditarik simpulan pasti tentang mahasiswa baru yang membawa laptop.',
+                        'Tidak ada mahasiswa baru yang membawa laptop.'
+                    ], answer: 3,
+                    exp: 'Dalam logika silogisme SNBT, pernyataan "sebagian peserta orientasi membawa laptop" tidak menjamin adanya irisan pasti dengan mahasiswa baru.\nOleh karena itu, tidak dapat ditarik simpulan pasti.'
+                },
+                {
+                    id: 7, subtes: 'PPU', topic: 'Sinonim & Makna Kata',
+                    text: 'Kata "eksplisit" dalam kalimat "Instruksi harus disampaikan secara eksplisit" bermakna...',
+                    options: ['Tersirat', 'Ragu-ragu', 'Tegas dan jelas', 'Berbelit-belit', 'Singkat'], answer: 2,
+                    exp: 'Kata "eksplisit" bermakna gamblang, tegas, dan jelas (bukan tersirat).'
+                },
+                {
+                    id: 8, subtes: 'PPU', topic: 'Hubungan Kata (Analogi)',
+                    text: 'GURU : SEKOLAH = DOKTER : ...',
+                    options: ['Pasien', 'Obat', 'Rumah Sakit', 'Stetoskop', 'Resep'], answer: 2,
+                    exp: 'Hubungan kata berupa profesi dan tempat kerjanya: guru bekerja di sekolah, sedangkan dokter bekerja di rumah sakit.'
+                },
+                {
+                    id: 9, subtes: 'PBM', topic: 'Kalimat Efektif',
+                    text: 'Manakah kalimat di bawah ini yang paling efektif?',
+                    options: [
+                        'Para tamu-tamu undangan dipersilakan masuk.',
+                        'Rapat itu membahas tentang anggaran tahunan.',
+                        'Saya akan menjelaskan materi tersebut hari ini.',
+                        'Dia naik ke atas panggung untuk berpidato.',
+                        'Demi untuk kelancaran acara, harap tenang.'
+                    ], answer: 2,
+                    exp: 'Opsi lain mengandung pleonasme (kata mubazir): "para tamu-tamu", "membahas tentang", "naik ke atas", dan "demi untuk".'
+                },
+                {
+                    id: 10, subtes: 'PBM', topic: 'Ejaan (PUEBI/EYD V)',
+                    text: 'Penulisan kata depan dan imbuhan yang tepat terdapat pada kalimat...',
+                    options: [
+                        'Buku itu diletakan di atas meja.',
+                        'Ia pergi kekota menggunakan kereta api.',
+                        'Rumah itu di jual dengan harga terjangkau.',
+                        'Ibu menyimpan sayuran di dalam kulkas.',
+                        'Surat itu belum di baca oleh ayah.'
+                    ], answer: 3,
+                    exp: 'Kata depan penunjuk tempat "di dalam" ditulis terpisah.\nOpsi lain salah karena penulisan yang keliru: "diletakkan", "ke kota", "dijual", dan "dibaca".'
+                }
+            ];
+
+            var LOADING_STEPS = [
+                'Evaluasi akurasi 10 soal lintas subtes',
+                'Bandingkan waktu aktual vs 72 detik ideal',
+                'Petakan kategori & pola kesalahan',
+                'Susun alokasi belajar dinamis'
+            ];
+
+            var state = {
+                currentIndex: 0,
+                answers: new Array(QUESTIONS.length).fill(null),
+                errorTags: new Array(QUESTIONS.length).fill(null),
+                timeSpent: new Array(QUESTIONS.length).fill(0),
+                remainingSec: TOTAL_SECONDS,
+                timerId: null,
+                loadingTimerId: null,
+                aiPulseId: null,
+                aiAbortController: null,
+                aiCancelled: false,
+                adviceReady: false,
+                adviceLoading: false,
+                reviewOnly: false,
+                timedOut: false,
+                reviewFilter: 'all',
+                aiAdviceText: '',
+                aiProviderUsed: '',
+                aiGenerating: false,
+                adviceSource: 'system'
+            };
+
+            var AI_KEY_STORAGE = 'mini_to_ai_api_key';
+            var AI_PROVIDER_STORAGE = 'mini_to_ai_provider';
+
+            function formatMMSS(sec) {
+                var s = Math.max(0, Math.floor(sec));
+                var m = Math.floor(s / 60);
+                var r = s % 60;
+                return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+            }
+
+            function showToast(msg) {
+                var toast = document.getElementById('toast');
+                if (!toast) return;
+                toast.textContent = msg;
+                toast.classList.remove('hidden');
+                setTimeout(function () {
+                    toast.classList.add('hidden');
+                }, 2200);
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function formatMathHtml(str) {
+                var s = escapeHtml(String(str || ''));
+                // Convert fractions like 1/12, 1/9, 4/36 (avoid lookbehind for broader mobile WebView support)
+                s = s.replace(/(^|[\s(])(\d+)\/(\d+)(?=[\s).,;!?]|$)/g, function (_, lead, num, den) {
+                    return lead + '<span class="inline-flex flex-col items-center align-middle leading-none mx-0.5 text-[0.8em] font-semibold"><span class="border-b border-current px-0.5 pb-[1px]">' + num + '</span><span class="pt-[1px]">' + den + '</span></span>';
+                });
+                // Convert exponents like 2^x, x^2, 2^3, 3^y, 3^3
+                s = s.replace(/([A-Za-z0-9\)\]])\^([A-Za-z0-9+\-]+)/g, '$1<sup class="text-[0.72em] leading-none ml-[1px]">$2</sup>');
+                // Clean math operators
+                s = s.replace(/\s*\*\s*/g, ' &times; ');
+                s = s.replace(/\s*⇒\s*/g, ' &rArr; ');
+                s = s.replace(/\s*→\s*/g, ' &rarr; ');
+                return s;
+            }
+
+            function formatMarkdownLite(raw) {
+                var lines = String(raw || '').replace(/\r\n/g, '\n').split('\n');
+                var html = [];
+                var inList = false;
+                function closeList() {
+                    if (inList) { html.push('</ul>'); inList = false; }
+                }
+                function inlineFmt(text) {
+                    var t = formatMathHtml(text);
+                    t = t.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>');
+                    t = t.replace(/\*([^*]+)\*/g, '<em class="italic">$1</em>');
+                    t = t.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-100 text-slate-800 text-[0.88em] font-mono">$1</code>');
+                    return t;
+                }
+                for (var i = 0; i < lines.length; i++) {
+                    var line = lines[i].trim();
+                    if (!line) {
+                        closeList();
+                        continue;
+                    }
+                    if (/^-{3,}$/.test(line)) {
+                        closeList();
+                        html.push('<hr class="border-emerald-200/80 my-3">');
+                        continue;
+                    }
+                    var hMatch = line.match(/^#{1,4}\s+(.*)$/);
+                    if (hMatch) {
+                        closeList();
+                        html.push('<h5 class="text-sm font-extrabold text-emerald-950 mt-2 mb-1">' + inlineFmt(hMatch[1]) + '</h5>');
+                        continue;
+                    }
+                    var bMatch = line.match(/^(?:[-*•]|\d+\.)\s+(.*)$/);
+                    if (bMatch) {
+                        if (!inList) { html.push('<ul class="list-disc pl-5 space-y-1 text-sm text-slate-800">'); inList = true; }
+                        html.push('<li>' + inlineFmt(bMatch[1]) + '</li>');
+                        continue;
+                    }
+                    closeList();
+                    html.push('<p class="text-sm text-slate-800 leading-relaxed">' + inlineFmt(line) + '</p>');
+                }
+                closeList();
+                return html.join('');
+            }
+
+            function showScreen(id) {
+                var ids = ['start-screen', 'quiz-screen', 'loading-screen', 'result-screen'];
+                for (var i = 0; i < ids.length; i++) {
+                    var el = document.getElementById(ids[i]);
+                    if (el) el.classList.toggle('hidden', ids[i] !== id);
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function clearAllTimers() {
+                if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+                if (state.loadingTimerId) { clearInterval(state.loadingTimerId); state.loadingTimerId = null; }
+                if (state.aiPulseId) { clearInterval(state.aiPulseId); state.aiPulseId = null; }
+            }
+
+            function setLoadingErrorState(message) {
+                clearAllTimers();
+                state.aiGenerating = false;
+                var spinner = document.getElementById('loading-spinner-wrap');
+                if (spinner) spinner.classList.add('opacity-40');
+                document.getElementById('loading-title').textContent = 'Gagal memuat saran AI';
+                document.getElementById('loading-phase-label').textContent = 'Dihentikan / Timeout';
+                document.getElementById('loading-countdown').textContent = 'Error';
+                var bar = document.getElementById('loading-progress-bar');
+                if (bar) { bar.classList.remove('bg-indigo-600'); bar.classList.add('bg-rose-500'); }
+                document.getElementById('loading-error-text').textContent = message;
+                document.getElementById('loading-error-box').classList.remove('hidden');
+                document.getElementById('loading-cancel-wrap').classList.add('hidden');
+            }
+
+            function resetLoadingVisual() {
+                var spinner = document.getElementById('loading-spinner-wrap');
+                if (spinner) spinner.classList.remove('opacity-40');
+                var bar = document.getElementById('loading-progress-bar');
+                if (bar) { bar.classList.remove('bg-rose-500'); bar.classList.add('bg-indigo-600'); }
+                document.getElementById('loading-error-box').classList.add('hidden');
+                document.getElementById('loading-cancel-wrap').classList.add('hidden');
+            }
+
+            function updateTimerUI() {
+                var tText = document.getElementById('quiz-timer-text');
+                var tBox = document.getElementById('quiz-timer-box');
+                var qElapsed = document.getElementById('quiz-q-elapsed');
+                if (tText) tText.textContent = formatMMSS(state.remainingSec);
+                if (qElapsed) qElapsed.textContent = state.timeSpent[state.currentIndex] + ' dtk';
+                if (tBox) {
+                    if (state.remainingSec <= 60) tBox.className = 'shrink-0 flex items-center gap-2 bg-rose-600 text-white px-3.5 py-2 rounded-xl transition-colors animate-pulse';
+                    else if (state.remainingSec <= 180) tBox.className = 'shrink-0 flex items-center gap-2 bg-amber-500 text-white px-3.5 py-2 rounded-xl transition-colors';
+                    else tBox.className = 'shrink-0 flex items-center gap-2 bg-slate-900 text-white px-3.5 py-2 rounded-xl transition-colors';
+                }
+            }
+
+            function startTimer() {
+                clearAllTimers();
+                updateTimerUI();
+                state.timerId = setInterval(function () {
+                    state.remainingSec -= 1;
+                    state.timeSpent[state.currentIndex] += 1;
+                    updateTimerUI();
+                    if (state.remainingSec <= 0) {
+                        state.remainingSec = 0;
+                        state.timedOut = true;
+                        clearAllTimers();
+                        startLoadingAnalysis();
+                    }
+                }, 1000);
+            }
+
+            function renderQuiz() {
+                var q = QUESTIONS[state.currentIndex];
+                var answeredCount = state.answers.filter(function (a) { return a !== null; }).length;
+                var pct = Math.round((answeredCount / QUESTIONS.length) * 100);
+
+                document.getElementById('quiz-subtes-badge').textContent = q.subtes;
+                document.getElementById('quiz-topic-label').textContent = q.topic;
+                document.getElementById('quiz-progress-text').textContent = answeredCount + '/' + QUESTIONS.length + ' Terjawab';
+                document.getElementById('quiz-progress-bar').style.width = pct + '%';
+                document.getElementById('quiz-q-number').textContent = 'No. ' + q.id;
+                document.getElementById('quiz-q-text').innerHTML = formatMathHtml(q.text);
+                document.getElementById('quiz-q-elapsed').textContent = state.timeSpent[state.currentIndex] + ' dtk';
+
+                var navHtml = QUESTIONS.map(function (item, idx) {
+                    var isActive = idx === state.currentIndex;
+                    var isDone = state.answers[idx] !== null;
+                    var cls = isActive ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                        : isDone ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+                    return '<button type="button" onclick="window.jumpToQuestion(' + idx + ')" class="h-9 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ' + cls + '">' + (idx + 1) + '</button>';
+                }).join('');
+                document.getElementById('quiz-nav-grid').innerHTML = navHtml;
+
+                var optHtml = q.options.map(function (opt, idx) {
+                    var selected = state.answers[state.currentIndex] === idx;
+                    var boxCls = selected ? 'border-indigo-600 bg-indigo-50/70 ring-1 ring-indigo-600' : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50';
+                    var badgeCls = selected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600';
+                    return '<button type="button" onclick="window.selectOption(' + idx + ')" class="w-full text-left flex items-center gap-3 p-3.5 rounded-2xl border transition-all cursor-pointer ' + boxCls + '">' +
+                        '<span class="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center text-xs font-extrabold ' + badgeCls + '">' + LETTERS[idx] + '</span>' +
+                        '<span class="text-sm font-medium text-slate-800">' + formatMathHtml(opt) + '</span>' +
+                    '</button>';
+                }).join('');
+                document.getElementById('quiz-options').innerHTML = optHtml;
+
+                document.getElementById('btn-prev').disabled = state.currentIndex === 0;
+                document.getElementById('btn-next').classList.toggle('hidden', state.currentIndex === QUESTIONS.length - 1);
+                document.getElementById('btn-finish').disabled = answeredCount < QUESTIONS.length;
+            }
+
+            function renderLoadingStepsList(steps, activeIdx) {
+                var html = steps.map(function (label, idx) {
+                    var done = idx < activeIdx;
+                    var active = idx === activeIdx;
+                    var rowCls = done ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                        : active ? 'bg-indigo-50 border-indigo-200 text-indigo-800'
+                        : 'bg-slate-50 border-slate-100 text-slate-400';
+                    var icon = done ? '&#10003;' : active ? '&#9679;' : (idx + 1);
+                    return '<div class="border rounded-xl px-4 py-3 flex items-center gap-3 text-xs sm:text-sm font-semibold transition-all ' + rowCls + '">' +
+                        '<span class="w-6 h-6 rounded-full bg-white/80 flex items-center justify-center text-xs font-extrabold shrink-0">' + icon + '</span>' +
+                        '<span>' + label + '</span>' +
+                    '</div>';
+                }).join('');
+                document.getElementById('loading-steps').innerHTML = html;
+            }
+
+            function runLoadingStage(seconds, title, phaseLabel, steps, onComplete) {
+                clearAllTimers();
+                resetLoadingVisual();
+                showScreen('loading-screen');
+                document.getElementById('loading-title').textContent = title;
+                document.getElementById('loading-phase-label').textContent = phaseLabel;
+                document.getElementById('loading-countdown').textContent = seconds + 's';
+                document.getElementById('loading-progress-bar').style.width = '0%';
+                renderLoadingStepsList(steps, 0);
+                var left = seconds;
+                state.loadingTimerId = setInterval(function () {
+                    left -= 1;
+                    var elapsed = seconds - left;
+                    document.getElementById('loading-countdown').textContent = Math.max(0, left) + 's';
+                    document.getElementById('loading-progress-bar').style.width = Math.min(100, (elapsed / seconds) * 100) + '%';
+                    var stepIdx = Math.min(steps.length - 1, Math.floor((elapsed / seconds) * steps.length));
+                    renderLoadingStepsList(steps, stepIdx);
+                    if (left <= 0) {
+                        clearInterval(state.loadingTimerId);
+                        state.loadingTimerId = null;
+                        onComplete();
+                    }
+                }, 1000);
+            }
+
+            function startLoadingAnalysis() {
+                state.adviceReady = false;
+                state.adviceLoading = false;
+                state.reviewOnly = false;
+                state.aiAdviceText = '';
+                state.aiProviderUsed = '';
+                state.aiGenerating = false;
+                state.adviceSource = 'system';
+                runLoadingStage(5, 'Mengecek Hasil Simulasi...', 'Tahap 1 • Pemeriksaan hasil', [
+                    'Memeriksa jawaban dan kunci 10 soal',
+                    'Menghitung skor serta akurasi',
+                    'Mengevaluasi waktu pengerjaan',
+                    'Menyiapkan halaman mikrocek'
+                ], function () {
+                    state.adviceReady = false;
+                    renderResult();
+                    showScreen('result-screen');
+                });
+            }
+
+            function calcAdviceLoadingSeconds() {
+                var wrong = 0, concept = 0, calc = 0, literacy = 0, pacing = 0;
+                QUESTIONS.forEach(function (q, idx) {
+                    if (state.answers[idx] === q.answer) return;
+                    wrong += 1;
+                    var tag = state.errorTags[idx];
+                    if (tag === 'Tidak Tahu Konsep') concept += 1;
+                    else if (tag === 'Salah Hitung') calc += 1;
+                    else if (tag === 'Kurang Teliti') literacy += 1;
+                    else if (tag === 'Kehabisan Waktu') pacing += 1;
+                });
+                var raw = 3 + (wrong * 1.15) + (concept * 0.9) + (literacy * 0.55) + (calc * 0.55) + (pacing * 0.35);
+                var sec = Math.max(3, Math.min(16, Math.round(raw)));
+                if (wrong === 0) sec = 3;
+                return sec;
+            }
+
+            function startAdviceLoading() {
+                if (state.adviceLoading || state.adviceReady) return;
+                var wrongIndices = [];
+                QUESTIONS.forEach(function (q, idx) { if (state.answers[idx] !== q.answer) wrongIndices.push(idx); });
+                if (!wrongIndices.every(function (idx) { return Boolean(state.errorTags[idx]); })) return;
+                state.adviceLoading = true;
+                var duration = calcAdviceLoadingSeconds();
+                var wrongN = wrongIndices.length;
+                var phaseNote = wrongN === 0 ? 'Tahap 2 • Analisis cepat (skor tinggi)' : ('Tahap 2 • Analisis ' + wrongN + ' kesalahan (~' + duration + 's)');
+                runLoadingStage(duration, 'Menyusun Saran Belajar...', phaseNote, [
+                    'Menggabungkan hasil jawaban dan mikrocek',
+                    wrongN >= 5 ? 'Memetakan pola kesalahan yang cukup kompleks' : 'Mengidentifikasi pola kesalahan dominan',
+                    'Menentukan prioritas materi (fundamental / hitung / literasi / pacing)',
+                    'Menyusun rekomendasi belajar yang lebih tepat'
+                ], function () {
+                    state.adviceLoading = false;
+                    state.adviceReady = true;
+                    renderResult();
+                    showScreen('result-screen');
+                });
+            }
+
+            function getTimeSignal(sec) {
+                if (sec < 35) return { hint: 'Cepat (< 35 dtk)', cls: 'bg-amber-50 border-amber-200 text-amber-800' };
+                if (sec <= 85) return { hint: 'Normal (35–85 dtk)', cls: 'bg-slate-50 border-slate-200 text-slate-700' };
+                return { hint: 'Lambat (> 85 dtk)', cls: 'bg-rose-50 border-rose-200 text-rose-800' };
+            }
+
+            function getAchievementIndicator(q, idx) {
+                var isCorrect = state.answers[idx] === q.answer;
+                var spent = state.timeSpent[idx];
+                var tag = state.errorTags[idx];
+                if (isCorrect) {
+                    if (spent < 35) return { code: 'mastery_fast', label: 'Mastery Cepat', short: 'Benar & sangat cepat', cls: 'bg-emerald-600 text-white', panelCls: 'bg-emerald-50 border-emerald-200', advice: 'Pertahankan tempo.' };
+                    if (spent <= 85) return { code: 'mastery', label: 'Strongest', short: 'Benar & tempo ideal', cls: 'bg-emerald-600 text-white', panelCls: 'bg-emerald-50 border-emerald-200', advice: 'Sudah dikuasai.' };
+                    return { code: 'slow_correct', label: 'Potential (Lambat)', short: 'Benar tapi lambat (>85 dtk)', cls: 'bg-sky-600 text-white', panelCls: 'bg-sky-50 border-sky-200', advice: 'Percepat tempo.' };
+                }
+                if (!tag) return { code: 'audit', label: 'Perlu Audit', short: 'Belum di-mikrocek', cls: 'bg-violet-600 text-white', panelCls: 'bg-violet-50 border-violet-200', advice: 'Pilih penyebab kesalahan.' };
+                if (tag === 'Tidak Tahu Konsep') return { code: 'concept', label: 'Weakness Konsep', short: 'Konsep belum dikuasai', cls: 'bg-rose-600 text-white', panelCls: 'bg-rose-50 border-rose-200', advice: 'Pelajari ulang konsep.' };
+                if (tag === 'Salah Hitung') return { code: 'calc', label: 'Careless Hitung', short: 'Salah kalkulasi', cls: 'bg-amber-500 text-white', panelCls: 'bg-amber-50 border-amber-200', advice: 'Latih langkah hitung.' };
+                if (tag === 'Kurang Teliti') return { code: 'careless_read', label: 'Careless Baca', short: 'Salah baca syarat', cls: 'bg-orange-500 text-white', panelCls: 'bg-orange-50 border-orange-200', advice: 'Tandai kata kunci.' };
+                return { code: 'pacing', label: 'Pacing / Waktu', short: 'Kehabisan waktu', cls: 'bg-sky-600 text-white', panelCls: 'bg-sky-50 border-sky-200', advice: 'Latih skip-strategi.' };
+            }
+
+            function buildImprovementSummary() {
+                var buckets = {
+                    fundamental: { title: 'Kurang Fundamental / Konsep', items: [], topics: [] },
+                    hitung: { title: 'Cara Menghitung & Ketelitian Angka', items: [], topics: [] },
+                    literasi: { title: 'Analisis & Literasi Soal', items: [], topics: [] },
+                    pacing: { title: 'Manajemen Waktu (Pacing)', items: [], topics: [] },
+                    lambatBenar: { title: 'Tempo Lambat (Benar tapi >85 dtk)', items: [], topics: [] }
+                };
+                QUESTIONS.forEach(function (q, idx) {
+                    var isCorrect = state.answers[idx] === q.answer;
+                    var tag = state.errorTags[idx];
+                    var topicLabel = q.subtes + ' · ' + q.topic;
+                    var spent = state.timeSpent[idx];
+                    if (isCorrect) {
+                        if (spent > 85) { buckets.lambatBenar.topics.push(topicLabel); buckets.lambatBenar.items.push(topicLabel); }
+                        return;
+                    }
+                    if (!tag) return;
+                    if (tag === 'Tidak Tahu Konsep') { buckets.fundamental.topics.push(topicLabel); buckets.fundamental.items.push(topicLabel); }
+                    else if (tag === 'Salah Hitung') { buckets.hitung.topics.push(topicLabel); buckets.hitung.items.push(topicLabel); }
+                    else if (tag === 'Kurang Teliti') { buckets.literasi.topics.push(topicLabel); buckets.literasi.items.push(topicLabel); }
+                    else if (tag === 'Kehabisan Waktu') { buckets.pacing.topics.push(topicLabel); buckets.pacing.items.push(topicLabel); }
+                });
+                var sections = [];
+                if (buckets.fundamental.items.length) sections.push({ key: 'fundamental', title: buckets.fundamental.title, badgeCls: 'bg-rose-600 text-white', panelCls: 'bg-rose-50 border-rose-200', topics: buckets.fundamental.topics, advice: 'Perkuat fondasi di ' + buckets.fundamental.topics.join('; ') + '.' });
+                if (buckets.hitung.items.length) sections.push({ key: 'hitung', title: buckets.hitung.title, badgeCls: 'bg-amber-500 text-white', panelCls: 'bg-amber-50 border-amber-200', topics: buckets.hitung.topics, advice: 'Tulis langkah hitung baris demi baris pada ' + buckets.hitung.topics.join('; ') + '.' });
+                if (buckets.literasi.items.length) sections.push({ key: 'literasi', title: buckets.literasi.title, badgeCls: 'bg-orange-500 text-white', panelCls: 'bg-orange-50 border-orange-200', topics: buckets.literasi.topics, advice: 'Tandai kata kunci pada ' + buckets.literasi.topics.join('; ') + '.' });
+                if (buckets.pacing.items.length) sections.push({ key: 'pacing', title: buckets.pacing.title, badgeCls: 'bg-sky-600 text-white', panelCls: 'bg-sky-50 border-sky-200', topics: buckets.pacing.topics, advice: 'Terapkan batas 72 dtk/soal pada ' + buckets.pacing.topics.join('; ') + '.' });
+                if (buckets.lambatBenar.items.length) sections.push({ key: 'lambatBenar', title: buckets.lambatBenar.title, badgeCls: 'bg-sky-600 text-white', panelCls: 'bg-sky-50 border-sky-200', topics: buckets.lambatBenar.topics, advice: 'Kejar tempo ~60 dtk pada ' + buckets.lambatBenar.topics.join('; ') + '.' });
+                if (sections.length === 0) sections.push({ key: 'clear', title: 'Siap naik level', badgeCls: 'bg-emerald-600 text-white', panelCls: 'bg-emerald-50 border-emerald-200', topics: [], advice: 'Naikkan tantangan dengan soal HOTS.' });
+                return sections;
+            }
+
+            function getMotivationBanner(correctTotal, total) {
+                var acc = Math.round((correctTotal / total) * 100);
+                if (acc <= 30) return { cls: 'bg-indigo-50 border-indigo-200 text-indigo-950', title: 'Mulai dari sini sudah berani', body: 'Kesalahan adalah peta belajar. Fokus 1–2 topik dulu secara konsisten.' };
+                if (acc <= 50) return { cls: 'bg-sky-50 border-sky-200 text-sky-950', title: 'Fondasi sudah mulai terbentuk', body: 'Perbaiki area yang paling sering muncul di mini TO berikutnya.' };
+                if (acc <= 70) return { cls: 'bg-emerald-50 border-emerald-200 text-emerald-950', title: 'Sudah bagus — tinggal rapikan yang bolong', body: 'Sisir ketelitian dan tempo agar skor naik.' };
+                if (acc < 100) return { cls: 'bg-emerald-50 border-emerald-200 text-emerald-950', title: 'Hampir sempurna', body: 'Fokus ke detail soal yang masih salah atau lambat.' };
+                return { cls: 'bg-emerald-50 border-emerald-200 text-emerald-950', title: 'Sempurna di mini TO ini', body: 'Pertahankan konsistensi dan naikkan level soal.' };
+            }
+
+            function buildTopicGroups() {
+                var groups = { Strongest: [], Potential: [], Careless: [], Weakness: [], Audit: [] };
+                QUESTIONS.forEach(function (q, idx) {
+                    var isCorrect = state.answers[idx] === q.answer;
+                    var tag = state.errorTags[idx];
+                    var spent = state.timeSpent[idx];
+                    var entry = { idx: idx, id: q.id, subtes: q.subtes, topic: q.topic, correct: isCorrect ? 1 : 0, total: 1, avgTime: spent, isAudit: false, statusNote: '' };
+                    if (isCorrect) {
+                        if (spent > 85) { entry.statusNote = 'Benar (Lambat)'; groups.Potential.push(entry); }
+                        else { entry.statusNote = 'Benar & Cepat'; groups.Strongest.push(entry); }
+                    } else if (!tag) { entry.isAudit = true; entry.statusNote = 'Perlu Audit'; groups.Audit.push(entry); }
+                    else if (tag === 'Tidak Tahu Konsep') { entry.statusNote = 'Konsep'; groups.Weakness.push(entry); }
+                    else if (tag === 'Kehabisan Waktu') { entry.statusNote = 'Pacing'; groups.Potential.push(entry); }
+                    else { entry.statusNote = tag; groups.Careless.push(entry); }
+                });
+                return groups;
+            }
+
+            function buildTagCounts() {
+                var counts = { 'Perlu Audit': 0, 'Tidak Tahu Konsep': 0, 'Salah Hitung': 0, 'Kurang Teliti': 0, 'Kehabisan Waktu': 0 };
+                QUESTIONS.forEach(function (q, idx) {
+                    if (state.answers[idx] !== q.answer) {
+                        var t = state.errorTags[idx] || 'Perlu Audit';
+                        counts[t] = (counts[t] || 0) + 1;
+                    }
+                });
+                return counts;
+            }
+
+            function buildDynamicPlan(groups, correctTotal, total) {
+                var w = groups.Weakness.length, a = groups.Audit.length, c = groups.Careless.length, p = groups.Potential.length;
+                if (correctTotal === total) {
+                    return { modeName: 'Level-Up 70/30', badgeCls: 'bg-emerald-600 text-white', headline: 'Skor & tempo ideal', segments: [
+                        { pct: 70, label: 'Soal HOTS', detail: 'Variasi soal sulit.', barCls: 'bg-emerald-600', cardCls: 'bg-emerald-50 border-emerald-200 text-emerald-900' },
+                        { pct: 30, label: 'Speed Check', detail: 'Waktu lebih ketat.', barCls: 'bg-indigo-600', cardCls: 'bg-indigo-50 border-indigo-200 text-indigo-900' }
+                    ]};
+                }
+                if (w >= 3 || (w + a >= 5)) {
+                    return { modeName: 'Rebuild 80/20', badgeCls: 'bg-rose-600 text-white', headline: 'Yuk bangun fondasi', segments: [
+                        { pct: 80, label: 'Fondasi', detail: 'Review materi dasar.', barCls: 'bg-rose-600', cardCls: 'bg-rose-50 border-rose-200 text-rose-900' },
+                        { pct: 20, label: 'Latihan', detail: 'Soal terbimbing.', barCls: 'bg-amber-500', cardCls: 'bg-amber-50 border-amber-200 text-amber-900' }
+                    ]};
+                }
+                if (w === 0 && a === 0 && c > 0) {
+                    return { modeName: 'Akurasi & Ritme', badgeCls: 'bg-amber-500 text-white', headline: 'Rapikan ketelitian', segments: [
+                        { pct: 60, label: 'Akurasi', detail: 'Cek ulang hitungan.', barCls: 'bg-amber-500', cardCls: 'bg-amber-50 border-amber-200 text-amber-900' },
+                        { pct: 40, label: 'Drill', detail: 'Soal campuran.', barCls: 'bg-emerald-600', cardCls: 'bg-emerald-50 border-emerald-200 text-emerald-900' }
+                    ]};
+                }
+                var raw = [];
+                if (w > 0) raw.push({ weight: w * 2, label: 'Weakness', detail: 'Konsep dasar.', barCls: 'bg-rose-600', cardCls: 'bg-rose-50 border-rose-200 text-rose-900' });
+                if (a > 0) raw.push({ weight: a * 1.5, label: 'Audit', detail: 'Pilih tag.', barCls: 'bg-violet-600', cardCls: 'bg-violet-50 border-violet-200 text-violet-900' });
+                if (c > 0) raw.push({ weight: c * 1.5, label: 'Careless', detail: 'Ketelitian.', barCls: 'bg-amber-500', cardCls: 'bg-amber-50 border-amber-200 text-amber-900' });
+                if (p > 0) raw.push({ weight: p * 1.2, label: 'Pacing', detail: '72 dtk/soal.', barCls: 'bg-sky-600', cardCls: 'bg-sky-50 border-sky-200 text-sky-900' });
+                var sumW = raw.reduce(function (acc, item) { return acc + item.weight; }, 0) || 1;
+                var usedPct = 0;
+                return {
+                    modeName: 'Proporsional Dinamis',
+                    badgeCls: 'bg-indigo-600 text-white',
+                    headline: 'Rencana personal',
+                    segments: raw.map(function (item, idx) {
+                        var pct = (idx === raw.length - 1) ? (100 - usedPct) : Math.round((item.weight / sumW) * 100);
+                        usedPct += pct;
+                        return { pct: pct, label: item.label, detail: item.detail, barCls: item.barCls, cardCls: item.cardCls };
+                    })
+                };
+            }
+
+            function renderResult() {
+                var total = QUESTIONS.length;
+                var correctTotal = QUESTIONS.filter(function (q, idx) { return state.answers[idx] === q.answer; }).length;
+                var wrongIndices = [];
+                for (var wi = 0; wi < total; wi++) { if (state.answers[wi] !== QUESTIONS[wi].answer) wrongIndices.push(wi); }
+                var wrongCount = wrongIndices.length;
+                var validatedCount = wrongIndices.filter(function (idx) { return Boolean(state.errorTags[idx]); }).length;
+                var isFinal = wrongCount === 0 || validatedCount === wrongCount;
+                var accuracy = Math.round((correctTotal / total) * 100);
+                var usedSec = Math.max(1, TOTAL_SECONDS - state.remainingSec);
+
+                var groups = buildTopicGroups();
+                var tagCounts = buildTagCounts();
+                var plan = buildDynamicPlan(groups, correctTotal, total);
+
+                document.getElementById('res-timeout-badge').classList.toggle('hidden', !state.timedOut);
+                document.getElementById('res-score').textContent = correctTotal + '/' + total;
+                document.getElementById('res-accuracy').textContent = accuracy + '%';
+                document.getElementById('res-time-used').textContent = formatMMSS(usedSec);
+
+                var modeBadge = document.getElementById('res-mode-badge');
+                modeBadge.textContent = plan.modeName + ' • ' + (isFinal ? 'Final' : 'Sementara');
+                modeBadge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ' + plan.badgeCls;
+
+                if (wrongCount === 0) {
+                    document.getElementById('res-tag-summary').innerHTML = '<div class="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-2.5 text-xs font-semibold text-emerald-800">Semua 10 soal terjawab benar (0 Error Tag).</div>';
+                } else {
+                    var tags = ['Perlu Audit', 'Tidak Tahu Konsep', 'Salah Hitung', 'Kurang Teliti', 'Kehabisan Waktu'];
+                    document.getElementById('res-tag-summary').innerHTML = '<div class="grid grid-cols-2 sm:grid-cols-5 gap-2">' + tags.map(function (t) {
+                        return '<div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2"><span class="text-[11px] font-semibold text-slate-600 truncate">' + t + '</span><span class="text-xs font-extrabold text-slate-900">' + (tagCounts[t] || 0) + '</span></div>';
+                    }).join('') + '</div>';
+                }
+
+                var weakAudit = groups.Weakness.concat(groups.Audit);
+                var cards = [
+                    { title: 'Strongest', list: groups.Strongest, cls: 'bg-emerald-50 border-emerald-200', titleCls: 'text-emerald-800', badgeCls: 'bg-emerald-600 text-white' },
+                    { title: 'Potential', list: groups.Potential, cls: 'bg-sky-50 border-sky-200', titleCls: 'text-sky-800', badgeCls: 'bg-sky-600 text-white' },
+                    { title: 'Careless', list: groups.Careless, cls: 'bg-amber-50 border-amber-200', titleCls: 'text-amber-800', badgeCls: 'bg-amber-500 text-white' },
+                    { title: 'Weakness / Perlu Audit', list: weakAudit, cls: 'bg-rose-50 border-rose-200', titleCls: 'text-rose-800', badgeCls: 'bg-rose-600 text-white' }
+                ];
+                document.getElementById('res-category-cards').innerHTML = cards.map(function (c) {
+                    var body = c.list.length === 0 ? '<p class="text-xs text-slate-400 italic">Kosong</p>'
+                        : c.list.map(function (item) {
+                            return '<div class="bg-white/90 rounded-xl px-3 py-2 text-xs space-y-0.5"><div class="flex items-center justify-between gap-2"><span class="font-bold text-slate-800 truncate">' + item.subtes + ' &bull; ' + item.topic + '</span><span class="font-semibold text-slate-500 shrink-0">' + item.avgTime + ' dtk</span></div>' + (item.statusNote ? '<div class="text-[10px] font-semibold text-slate-500">' + item.statusNote + '</div>' : '') + '</div>';
+                        }).join('');
+                    return '<div class="border rounded-2xl p-4 space-y-2.5 ' + c.cls + '"><div class="flex items-center justify-between"><h3 class="text-sm font-extrabold ' + c.titleCls + '">' + c.title + '</h3><span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ' + c.badgeCls + '">' + c.list.length + '</span></div><div class="space-y-1.5">' + body + '</div></div>';
+                }).join('');
+
+                if (!state.adviceReady) {
+                    var uncheckedCount = wrongIndices.filter(function (idx) { return !state.errorTags[idx]; }).length;
+                    document.getElementById('res-advice-card').innerHTML = '<div class="space-y-2"><span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Tahap 2 • Rekomendasi belajar</span><h3 class="text-lg font-extrabold text-slate-900">Saran belajar menunggu hasil mikrocek</h3><p class="text-xs text-slate-600">Pilih satu penyebab pada setiap soal yang salah.</p><p class="text-xs font-bold text-indigo-700">Mikrocek tersisa: ' + uncheckedCount + ' soal</p></div>';
+                } else {
+                    var improveSections = buildImprovementSummary();
+                    var improveHtml = improveSections.map(function (sec) {
+                        return '<div class="border rounded-2xl p-4 space-y-2 ' + sec.panelCls + '"><div class="flex flex-wrap items-center gap-2"><span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ' + sec.badgeCls + '">' + sec.title + '</span></div><p class="text-xs sm:text-sm font-medium text-slate-800 leading-relaxed">' + sec.advice + '</p></div>';
+                    }).join('');
+                    var aiBlock = '';
+                    if (state.adviceSource === 'ai' && state.aiAdviceText) {
+                        aiBlock = '<div class="border border-emerald-200 bg-emerald-50/70 rounded-2xl p-4 sm:p-5 space-y-2.5"><div class="flex flex-wrap items-center justify-between gap-2"><h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">Saran AI' + (state.aiProviderUsed ? ' · ' + state.aiProviderUsed : '') + '</h4><button type="button" onclick="window.generateAIAdvice()" class="text-[11px] font-bold text-emerald-800 underline cursor-pointer">Generate ulang</button></div><div class="space-y-2 text-sm text-slate-800 leading-relaxed">' + formatMarkdownLite(state.aiAdviceText) + '</div></div>';
+                    }
+                    var segBars = plan.segments.map(function (s) { return '<div class="' + s.barCls + ' h-full transition-all duration-300" style="width:' + s.pct + '%;"></div>'; }).join('');
+                    var segGrid = plan.segments.map(function (s) { return '<div class="border rounded-xl p-3 ' + s.cardCls + '"><div class="text-xs font-extrabold">' + s.pct + '% &bull; ' + s.label + '</div><p class="text-[11px] opacity-85 mt-0.5">' + s.detail + '</p></div>'; }).join('');
+                    var motiv = getMotivationBanner(correctTotal, total);
+                    document.getElementById('res-advice-card').innerHTML =
+                        '<div class="flex flex-wrap items-center justify-between gap-2"><div><span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">' + plan.modeName + (state.adviceSource === 'ai' ? ' · AI' : ' · Sistem') + '</span><h3 class="text-lg font-extrabold text-slate-900">' + plan.headline + '</h3></div><span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full ' + (isFinal ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white') + '">' + (isFinal ? 'FINAL' : 'SEMENTARA') + '</span></div>' +
+                        '<div class="border rounded-2xl p-4 ' + motiv.cls + '"><div class="text-sm font-extrabold">' + motiv.title + '</div><p class="text-xs sm:text-sm mt-1 leading-relaxed opacity-95">' + motiv.body + '</p></div>' +
+                        '<div class="w-full h-4 rounded-full overflow-hidden flex bg-slate-100">' + segBars + '</div>' +
+                        '<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">' + segGrid + '</div>' +
+                        (aiBlock || ('<div class="space-y-3"><h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Yang bisa kamu perbaiki</h4>' + improveHtml + '</div>')) +
+                        (aiBlock ? '<div class="space-y-3 pt-1"><h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Ringkasan sistem (pendamping)</h4>' + improveHtml + '</div>' : '');
+                }
+
+                document.getElementById('res-category-cards').classList.toggle('hidden', !state.adviceReady || state.reviewOnly);
+                document.getElementById('res-advice-card').classList.toggle('hidden', !state.adviceReady || state.reviewOnly);
+                document.getElementById('res-review-section').classList.toggle('hidden', state.adviceReady && !state.reviewOnly);
+                document.getElementById('res-result-actions').classList.toggle('hidden', state.reviewOnly);
+
+                var pendingIndices = wrongIndices.filter(function (idx) { return !state.errorTags[idx]; });
+                var filters = [
+                    { key: 'all', label: 'Semua (' + total + ')' },
+                    { key: 'pending', label: 'Belum Mikrocek (' + pendingIndices.length + ')' },
+                    { key: 'validated', label: 'Sudah Tervalidasi (' + validatedCount + ')' },
+                    { key: 'audit', label: 'Perlu Audit (' + pendingIndices.length + ')' }
+                ];
+                document.getElementById('res-microcheck-bar').innerHTML = state.reviewOnly
+                    ? '<div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold text-slate-800">Mode pembahasan</span><button type="button" onclick="window.backToFinalResults()" class="px-3 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer">Kembali ke Hasil</button></div>'
+                    : '<div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-extrabold text-slate-800">Status Validasi Mikrocek: <span class="text-indigo-700">' + validatedCount + '/' + wrongCount + '</span></span>' + (pendingIndices.length > 0 ? '<button type="button" onclick="window.jumpNextUnchecked()" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-violet-600 hover:bg-violet-700 text-white cursor-pointer">Lompat ke Belum Mikrocek &rarr;</button>' : '') + '</div><div class="flex flex-wrap items-center gap-1.5">' + filters.map(function (f) {
+                        var active = state.reviewFilter === f.key;
+                        return '<button type="button" onclick="window.setFilter(&#39;' + f.key + '&#39;)" class="px-3 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ' + (active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100') + '">' + f.label + '</button>';
+                    }).join('') + '</div>';
+
+                var filtered = QUESTIONS.map(function (q, idx) { return { q: q, idx: idx }; }).filter(function (entry) {
+                    var isWrong = state.answers[entry.idx] !== entry.q.answer;
+                    var hasTag = Boolean(state.errorTags[entry.idx]);
+                    if (state.reviewFilter === 'pending' || state.reviewFilter === 'audit') return isWrong && !hasTag;
+                    if (state.reviewFilter === 'validated') return isWrong && hasTag;
+                    return true;
+                });
+
+                document.getElementById('res-review-list').innerHTML = filtered.length === 0
+                    ? '<div class="p-6 text-center text-xs font-semibold text-slate-400">Tidak ada soal pada filter ini.</div>'
+                    : filtered.map(function (entry) {
+                        var q = entry.q, idx = entry.idx;
+                        var userAns = state.answers[idx];
+                        var isCorrect = userAns === q.answer;
+                        var userText = userAns === null ? 'Tidak dijawab' : LETTERS[userAns] + '. ' + formatMathHtml(q.options[userAns]);
+                        var keyText = LETTERS[q.answer] + '. ' + formatMathHtml(q.options[q.answer]);
+                        var sig = getTimeSignal(state.timeSpent[idx]);
+                        var chosenTag = state.errorTags[idx];
+                        var ind = getAchievementIndicator(q, idx);
+                        var microBlock = '';
+                        if (!isCorrect && !state.reviewOnly) {
+                            microBlock = '<div class="border rounded-2xl p-3.5 space-y-2 ' + (chosenTag ? 'bg-slate-50 border-slate-200' : 'bg-violet-50/70 border-violet-200') + '"><div class="text-[11px] font-bold text-slate-500">Pilih penyebab kesalahan (mikrocek)</div><div class="flex flex-wrap items-center gap-1.5">' + ERROR_TAGS.map(function (tag) {
+                                var active = chosenTag === tag;
+                                return '<button type="button" onclick="window.setErrorTag(' + idx + ', &#39;' + tag + '&#39;)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ' + (active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-400') + '">' + tag + '</button>';
+                            }).join('') + '</div>' + (chosenTag ? '<p class="text-[11px] font-semibold text-emerald-700">✓ Tercatat: ' + chosenTag + '</p>' : '<p class="text-[11px] font-semibold text-violet-700">Belum dipilih</p>') + '</div>';
+                        }
+                        return '<div id="review-card-' + idx + '" class="p-4 sm:p-5 space-y-3 transition-colors"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-2"><span class="text-xs font-extrabold text-slate-900">No. ' + q.id + '</span><span class="text-[11px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">' + q.subtes + ' &bull; ' + q.topic + '</span><span class="text-[11px] font-mono px-2 py-0.5 rounded-md border ' + sig.cls + '">' + state.timeSpent[idx] + ' dtk · ' + sig.hint + '</span></div><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ' + ind.cls + '">' + ind.label + '</span></div><p class="text-sm text-slate-800 whitespace-pre-line leading-relaxed">' + formatMathHtml(q.text) + '</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"><div class="rounded-xl px-3 py-2 border ' + (isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800') + '"><strong>Jawabanmu:</strong> ' + userText + '</div><div class="rounded-xl px-3 py-2 border bg-slate-50 border-slate-200 text-slate-700"><strong>Kunci:</strong> ' + keyText + '</div></div><div class="text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-xl p-3 whitespace-pre-line leading-relaxed"><strong class="text-slate-800">Pembahasan:</strong>\n' + formatMathHtml(q.exp) + '</div>' + microBlock + '</div>';
+                    }).join('');
+
+                var actionBox = document.getElementById('res-result-actions');
+                if (state.reviewOnly) {
+                    actionBox.innerHTML = '';
+                } else if (state.adviceReady) {
+                    actionBox.innerHTML = '<div class="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center bg-white border border-slate-200 rounded-2xl p-4 shadow-sm"><p class="text-xs text-slate-600 font-semibold">Analisis selesai.</p><button type="button" onclick="window.openDiscussion()" class="px-5 py-3 rounded-xl text-sm font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer">Cek Pembahasan</button></div>';
+                } else {
+                    var remaining = wrongCount - validatedCount;
+                    var aiDisabled = remaining > 0 || state.aiGenerating;
+                    var savedKey = '', savedProvider = 'gemini';
+                    try { savedKey = localStorage.getItem(AI_KEY_STORAGE) || ''; savedProvider = localStorage.getItem(AI_PROVIDER_STORAGE) || 'gemini'; } catch (e) {}
+                    actionBox.innerHTML = '<div class="rounded-3xl border-2 border-indigo-300 bg-indigo-50 p-5 sm:p-6 shadow-md space-y-4"><div class="flex items-center gap-2"><span class="text-xl">&#128073;</span><h3 class="text-base font-extrabold text-indigo-950">Satu langkah lagi: pilih sumber saran</h3></div><p class="text-sm text-indigo-900">Selesaikan mikrocek, lalu pilih <strong>saran sistem</strong> atau <strong>generate AI langsung di halaman</strong>.</p><div class="space-y-1.5"><div class="flex justify-between text-xs font-bold text-indigo-900"><span>Mikrocek selesai</span><span>' + validatedCount + '/' + wrongCount + '</span></div><div class="h-2.5 rounded-full bg-white overflow-hidden"><div class="h-full bg-indigo-600 rounded-full" style="width:' + (wrongCount ? validatedCount / wrongCount * 100 : 100) + '%"></div></div></div>' + (remaining > 0 ? '<p class="text-[11px] font-bold text-indigo-800">Masih ada ' + remaining + ' mikrocek yang belum dipilih.</p>' : '<p class="text-[11px] font-bold text-emerald-700">Semua mikrocek selesai.</p>') + '<button type="button" onclick="window.requestAdvice()" ' + (aiDisabled ? 'disabled' : '') + ' class="w-full px-4 py-3 rounded-xl text-sm font-extrabold text-white shadow-sm text-left cursor-pointer ' + (aiDisabled ? 'bg-slate-300 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700') + '"><div>Saran Sistem (tanpa API)</div><div class="text-[11px] font-semibold opacity-90 mt-0.5">Rangkuman otomatis berdasarkan tag mikrocek</div></button><div class="rounded-2xl border border-indigo-200 bg-white p-4 space-y-3 ' + (remaining > 0 ? 'opacity-50 pointer-events-none' : '') + '"><div class="text-sm font-extrabold text-slate-900">Generate AI langsung di halaman</div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><label class="text-[11px] font-bold text-slate-600 sm:col-span-1">Model AI<select id="ai-provider-select" class="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-800 bg-white"><option value="gemini"' + (savedProvider === 'gemini' ? ' selected' : '') + '>Gemini (gratis)</option><option value="openai"' + (savedProvider === 'openai' ? ' selected' : '') + '>OpenAI (GPT)</option></select></label><label class="text-[11px] font-bold text-slate-600 sm:col-span-2">API Key<input id="ai-api-key-input" type="password" autocomplete="off" placeholder="Tempel API key di sini" value="' + escapeHtml(savedKey) + '" class="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-2 text-xs font-mono text-slate-800 bg-white" /></label></div><div class="flex flex-wrap gap-2 items-center"><button type="button" onclick="window.generateAIAdvice()" ' + (state.aiGenerating ? 'disabled' : '') + ' class="px-5 py-2.5 rounded-xl text-sm font-extrabold text-white shadow-sm cursor-pointer ' + (state.aiGenerating ? 'bg-slate-300 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700') + '">' + (state.aiGenerating ? 'Sedang generate...' : 'Generate Saran AI') + '</button><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] font-bold text-indigo-700 underline">Ambil key Gemini gratis →</a></div><div class="flex flex-wrap gap-1.5"><button type="button" onclick="window.askAI(&#39;chatgpt&#39;)" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold bg-slate-900 text-white cursor-pointer">Salin → ChatGPT</button><button type="button" onclick="window.askAI(&#39;claude&#39;)" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold bg-orange-600 text-white cursor-pointer">Salin → Claude</button><button type="button" onclick="window.askAI(&#39;gemini&#39;)" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold bg-blue-600 text-white cursor-pointer">Salin → Gemini Web</button><button type="button" onclick="window.askAI(&#39;grok&#39;)" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold bg-zinc-800 text-white cursor-pointer">Salin → Grok</button></div></div></div>';
+                }
+            }
+
+            window.startSimulation = function () {
+                clearAllTimers();
+                state.currentIndex = 0;
+                state.answers = new Array(QUESTIONS.length).fill(null);
+                state.errorTags = new Array(QUESTIONS.length).fill(null);
+                state.timeSpent = new Array(QUESTIONS.length).fill(0);
+                state.remainingSec = TOTAL_SECONDS;
+                state.timedOut = false;
+                state.reviewFilter = 'all';
+                state.adviceReady = false;
+                state.adviceLoading = false;
+                state.aiAdviceText = '';
+                state.aiProviderUsed = '';
+                state.aiGenerating = false;
+                state.adviceSource = 'system';
+                showScreen('quiz-screen');
+                renderQuiz();
+                startTimer();
+            };
+            window.selectOption = function (optionIndex) { state.answers[state.currentIndex] = optionIndex; renderQuiz(); };
+            window.prevQuestion = function () { if (state.currentIndex > 0) { state.currentIndex -= 1; renderQuiz(); } };
+            window.nextQuestion = function () { if (state.currentIndex < QUESTIONS.length - 1) { state.currentIndex += 1; renderQuiz(); } };
+            window.jumpToQuestion = function (idx) { if (idx >= 0 && idx < QUESTIONS.length) { state.currentIndex = idx; renderQuiz(); } };
+            window.submitSimulation = function () {
+                if (state.answers.filter(function (a) { return a !== null; }).length < QUESTIONS.length) return;
+                startLoadingAnalysis();
+            };
+            window.setErrorTag = function (questionIndex, tag) {
+                var cardEl = document.getElementById('review-card-' + questionIndex);
+                var prevScrollY = window.scrollY || window.pageYOffset;
+                var cardOffsetTop = cardEl ? cardEl.getBoundingClientRect().top : null;
+                state.errorTags[questionIndex] = (state.errorTags[questionIndex] === tag) ? null : tag;
+                renderResult();
+                var newCard = document.getElementById('review-card-' + questionIndex);
+                if (newCard && cardOffsetTop !== null) {
+                    window.scrollTo({ top: Math.max(0, prevScrollY + (newCard.getBoundingClientRect().top - cardOffsetTop)), behavior: 'auto' });
+                } else {
+                    window.scrollTo({ top: prevScrollY, behavior: 'auto' });
+                }
+            };
+            window.setFilter = function (filterKey) { state.reviewFilter = filterKey; renderResult(); };
+            window.jumpNextUnchecked = function () {
+                var targetIdx = -1;
+                for (var i = 0; i < QUESTIONS.length; i++) { if (state.answers[i] !== QUESTIONS[i].answer && !state.errorTags[i]) { targetIdx = i; break; } }
+                if (targetIdx === -1) return;
+                state.reviewFilter = 'all';
+                renderResult();
+                var el = document.getElementById('review-card-' + targetIdx);
+                if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+            };
+            window.copySummary = function () {
+                var total = QUESTIONS.length;
+                var correctTotal = QUESTIONS.filter(function (q, idx) { return state.answers[idx] === q.answer; }).length;
+                var accuracy = Math.round((correctTotal / total) * 100);
+                var usedSec = Math.max(1, TOTAL_SECONDS - state.remainingSec);
+                var lines = ['HASIL MINI TO UTBK', 'Skor: ' + correctTotal + '/' + total + ' (' + accuracy + '%)', 'Waktu: ' + formatMMSS(usedSec) + ' / 12:00'];
+                copyTextToClipboard(lines.join('\n'));
+                showToast('Ringkasan berhasil disalin!');
+            };
+            window.requestAdvice = function () {
+                if (state.adviceLoading) return;
+                if (state.aiAbortController) { state.aiAbortController.abort(); state.aiAbortController = null; }
+                state.aiGenerating = false;
+                var wrongIndices = QUESTIONS.map(function (q, idx) { return idx; }).filter(function (idx) { return state.answers[idx] !== QUESTIONS[idx].answer; });
+                if (wrongIndices.some(function (idx) { return !state.errorTags[idx]; })) return;
+                state.adviceSource = 'system';
+                state.aiAdviceText = '';
+                state.aiProviderUsed = '';
+                state.adviceReady = false;
+                startAdviceLoading();
+            };
+            window.cancelAILoading = function () {
+                state.aiCancelled = true;
+                if (state.aiAbortController) { state.aiAbortController.abort(); state.aiAbortController = null; }
+                clearAllTimers();
+                state.aiGenerating = false;
+                renderResult();
+                showScreen('result-screen');
+                showToast('Proses AI dibatalkan.');
+            };
+            window.retryAIAdvice = function () { window.generateAIAdvice(); };
+
+            function fetchWithTimeout(url, options, timeoutMs) {
+                var controller = new AbortController();
+                state.aiAbortController = controller;
+                var limit = (typeof timeoutMs === 'number') ? timeoutMs : AI_TIMEOUT_MS;
+                var timer = null;
+                if (limit > 0) {
+                    timer = setTimeout(function () { controller.abort(); }, limit);
+                }
+                var merged = Object.assign({}, options || {}, { signal: controller.signal });
+                return fetch(url, merged).finally(function () {
+                    if (timer) clearTimeout(timer);
+                    if (state.aiAbortController === controller) state.aiAbortController = null;
+                });
+            }
+
+            function parseJsonSafe(res) {
+                return res.text().then(function (raw) {
+                    if (!raw || !raw.trim()) return {};
+                    try {
+                        return JSON.parse(raw);
+                    } catch (e) {
+                        throw new Error('Respons server bukan JSON valid (HTTP ' + res.status + ').');
+                    }
+                });
+            }
+
+            function callGeminiAPI(apiKey, prompt, onStepChange) {
+                var body = JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.6, maxOutputTokens: 2048 } });
+                var lastError = '';
+                function extractText(data) {
+                    var text = '';
+                    try {
+                        if (!data.candidates || !data.candidates.length) {
+                            var reason = (data.promptFeedback && data.promptFeedback.blockReason) ? (' (' + data.promptFeedback.blockReason + ')') : '';
+                            throw new Error('Respons Gemini tidak memuat kandidat' + reason + '.');
+                        }
+                        text = (data.candidates[0].content && data.candidates[0].content.parts || []).map(function (p) { return p.text || ''; }).join('');
+                    } catch (e) {
+                        throw new Error(e && e.message ? e.message : 'Respons Gemini kosong.');
+                    }
+                    if (!text.trim()) throw new Error('Respons Gemini kosong.');
+                    return text.trim();
+                }
+                function generateWithModel(modelName) {
+                    var name = String(modelName).replace(/^models\//, '');
+                    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + name + ':generateContent?key=' + encodeURIComponent(apiKey);
+                    return fetchWithTimeout(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }, AI_TIMEOUT_MS).then(function (res) {
+                        return parseJsonSafe(res).then(function (data) {
+                            if (!res.ok) {
+                                var msg = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status);
+                                lastError = msg;
+                                throw new Error(msg);
+                            }
+                            return extractText(data);
+                        });
+                    });
+                }
+                if (onStepChange) onStepChange(1);
+                var listUrl = 'https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(apiKey);
+                return fetchWithTimeout(listUrl, {}, AI_TIMEOUT_MS).then(function (res) {
+                    return parseJsonSafe(res).then(function (data) {
+                        if (!res.ok) {
+                            var msg = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status);
+                            if (/API key not valid|API_KEY_INVALID|invalid/i.test(msg)) throw new Error('API key tidak valid.');
+                            if (/quota|rate limit|RESOURCE_EXHAUSTED/i.test(msg)) throw new Error('Kuota Gemini habis / rate limit.');
+                            throw new Error(msg);
+                        }
+                        var models = (data.models || []).filter(function (m) { return (m.supportedGenerationMethods || []).indexOf('generateContent') !== -1; }).map(function (m) { return String(m.name || '').replace(/^models\//, ''); });
+                        var flash = models.filter(function (n) { return n.toLowerCase().indexOf('flash') !== -1; });
+                        var order = flash.concat(models.filter(function (n) { return n.toLowerCase().indexOf('flash') === -1; })).slice(0, 3);
+                        if (!order.length) order = ['gemini-2.5-flash', 'gemini-flash-latest'];
+                        if (onStepChange) onStepChange(2);
+                        function tryAt(i) {
+                            if (i >= order.length) throw new Error(lastError || 'Tidak ada model Gemini yang tersedia.');
+                            return generateWithModel(order[i]).catch(function (err) {
+                                if (err && err.name === 'AbortError') throw new Error('Waktu tunggu habis (60 detik).');
+                                lastError = (err && err.message) ? err.message : String(err);
+                                if (/API key|quota|rate limit|PERMISSION|invalid/i.test(lastError)) throw err;
+                                return tryAt(i + 1);
+                            });
+                        }
+                        return tryAt(0);
+                    });
+                }).catch(function (err) {
+                    if (err && err.name === 'AbortError') throw new Error('Waktu tunggu habis (60 detik).');
+                    throw err;
+                });
+            }
+
+            function callOpenAIAPI(apiKey, prompt, onStepChange) {
+                if (onStepChange) onStepChange(2);
+                return fetchWithTimeout('https://api.openai.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+                    body: JSON.stringify({ model: 'gpt-4o-mini', temperature: 0.6, messages: [{ role: 'system', content: 'Kamu tutor UTBK yang jelas dan praktis.' }, { role: 'user', content: prompt }] })
+                }, AI_TIMEOUT_MS).then(function (res) {
+                    return parseJsonSafe(res).then(function (data) {
+                        if (!res.ok) throw new Error((data && data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status));
+                        var text = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+                        if (!text) throw new Error('Respons OpenAI kosong.');
+                        return String(text).trim();
+                    });
+                }).catch(function (err) {
+                    if (err && err.name === 'AbortError') throw new Error('Waktu tunggu habis (60 detik).');
+                    throw err;
+                });
+            }
+
+            window.generateAIAdvice = function () {
+                var wrongIndices = QUESTIONS.map(function (q, idx) { return idx; }).filter(function (idx) { return state.answers[idx] !== QUESTIONS[idx].answer; });
+                if (wrongIndices.some(function (idx) { return !state.errorTags[idx]; })) { showToast('Selesaikan semua mikrocek dulu.'); return; }
+                if (state.aiGenerating) return;
+                var providerEl = document.getElementById('ai-provider-select');
+                var keyEl = document.getElementById('ai-api-key-input');
+                var provider = providerEl ? providerEl.value : (localStorage.getItem(AI_PROVIDER_STORAGE) || 'gemini');
+                var apiKey = keyEl ? String(keyEl.value || '').trim() : (localStorage.getItem(AI_KEY_STORAGE) || '');
+                if (!apiKey) { showToast('Isi API key dulu.'); if (keyEl) keyEl.focus(); return; }
+                try { localStorage.setItem(AI_KEY_STORAGE, apiKey); localStorage.setItem(AI_PROVIDER_STORAGE, provider); } catch (e) {}
+                clearAllTimers();
+                resetLoadingVisual();
+                state.aiCancelled = false;
+                state.aiGenerating = true;
+                renderResult();
+                var aiSteps = [
+                    'Mengirim data skor, waktu, dan mikrocek ke ' + (provider === 'openai' ? 'OpenAI' : 'Gemini'),
+                    'Memeriksa model & kesiapan koneksi',
+                    'Menyusun saran akurat (menunggu respons AI, maks. 60 dtk)'
+                ];
+                showScreen('loading-screen');
+                document.getElementById('loading-title').textContent = 'AI sedang menyusun saran...';
+                document.getElementById('loading-phase-label').textContent = 'Analisis ' + wrongIndices.length + ' kesalahan · maks. 60 dtk';
+                document.getElementById('loading-cancel-wrap').classList.remove('hidden');
+                renderLoadingStepsList(aiSteps, 0);
+                var startTs = Date.now();
+                var prog = 15;
+                document.getElementById('loading-progress-bar').style.width = prog + '%';
+                state.aiPulseId = setInterval(function () {
+                    var elapsedSec = Math.floor((Date.now() - startTs) / 1000);
+                    var leftSec = Math.max(0, Math.ceil(AI_TIMEOUT_MS / 1000) - elapsedSec);
+                    var cd = document.getElementById('loading-countdown');
+                    if (cd) cd.textContent = leftSec + 's';
+                    prog = Math.min(95, Math.round((elapsedSec / (AI_TIMEOUT_MS / 1000)) * 95));
+                    var bar = document.getElementById('loading-progress-bar');
+                    if (bar) bar.style.width = prog + '%';
+                }, 1000);
+                function onStepChange(stepIdx) {
+                    if (state.aiCancelled) return;
+                    renderLoadingStepsList(aiSteps, stepIdx);
+                    var bar = document.getElementById('loading-progress-bar');
+                    if (bar) bar.style.width = (stepIdx === 1 ? '45%' : '70%');
+                }
+                var prompt = buildAIPrompt();
+                var job = provider === 'openai' ? callOpenAIAPI(apiKey, prompt, onStepChange) : callGeminiAPI(apiKey, prompt, onStepChange);
+                job.then(function (text) {
+                    if (state.aiCancelled) return;
+                    clearAllTimers();
+                    document.getElementById('loading-progress-bar').style.width = '100%';
+                    renderLoadingStepsList(aiSteps, aiSteps.length);
+                    state.aiAdviceText = text;
+                    state.aiProviderUsed = provider === 'openai' ? 'OpenAI GPT' : 'Gemini';
+                    state.adviceSource = 'ai';
+                    state.aiGenerating = false;
+                    state.adviceReady = true;
+                    state.adviceLoading = false;
+                    renderResult();
+                    showScreen('result-screen');
+                    showToast('Saran AI siap!');
+                }).catch(function (err) {
+                    if (state.aiCancelled) return;
+                    setLoadingErrorState((err && err.message) ? err.message : 'Gagal generate saran AI.');
+                });
+            };
+
+            function buildAIPrompt() {
+                var total = QUESTIONS.length;
+                var correctTotal = QUESTIONS.filter(function (q, idx) { return state.answers[idx] === q.answer; }).length;
+                var accuracy = Math.round((correctTotal / total) * 100);
+                var usedSec = Math.max(1, TOTAL_SECONDS - state.remainingSec);
+                var lines = ['Kamu adalah tutor UTBK yang hangat dan praktis.', 'Skor: ' + correctTotal + '/' + total + ' (' + accuracy + '%), waktu: ' + formatMMSS(usedSec) + ' / 12:00.'];
+                QUESTIONS.forEach(function (q, idx) {
+                    var isCorrect = state.answers[idx] === q.answer;
+                    lines.push((idx + 1) + '. [' + q.subtes + ' | ' + q.topic + '] ' + (isCorrect ? 'BENAR' : 'SALAH (' + (state.errorTags[idx] || 'belum diisi') + ')') + ' · ' + state.timeSpent[idx] + ' dtk');
+                });
+                lines.push('Buat: 1) Pembuka motivasi, 2) Diagnosis singkat, 3) Yang sudah baik, 4) Prioritas perbaikan, 5) Rencana 7 hari. Gunakan Bahasa Indonesia yang rapi, tulis pecahan sebagai a/b dan pangkat sebagai x^2, hindari tanda bintang berlebih.');
+                return lines.join('\n');
+            }
+
+            function copyTextToClipboard(text) {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    navigator.clipboard.writeText(text).catch(function () {});
+                }
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                var ok = false;
+                try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+                document.body.removeChild(ta);
+                return ok || Boolean(navigator.clipboard && navigator.clipboard.writeText);
+            }
+
+            window.askAI = function (provider) {
+                var wrongIndices = QUESTIONS.map(function (q, idx) { return idx; }).filter(function (idx) { return state.answers[idx] !== QUESTIONS[idx].answer; });
+                if (wrongIndices.some(function (idx) { return !state.errorTags[idx]; })) { showToast('Selesaikan semua mikrocek dulu.'); return; }
+                var copied = copyTextToClipboard(buildAIPrompt());
+                var urls = { chatgpt: 'https://chatgpt.com/', claude: 'https://claude.ai/new', gemini: 'https://gemini.google.com/app', grok: 'https://x.com/i/grok' };
+                window.open(urls[provider] || urls.chatgpt, '_blank', 'noopener,noreferrer');
+                showToast(copied ? 'Prompt disalin!' : 'Gagal menyalin prompt.');
+            };
+
+            window.openDiscussion = function () { state.reviewOnly = true; state.reviewFilter = 'all'; renderResult(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+            window.backToFinalResults = function () { state.reviewOnly = false; renderResult(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+            window.printResults = function () { state.reviewOnly = false; renderResult(); window.print(); };
+            window.restartSimulation = function () { clearAllTimers(); state.reviewOnly = false; state.timedOut = false; showScreen('start-screen'); };
+        })();
+    </script>
+</body>
+</html>
